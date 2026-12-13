@@ -76,7 +76,8 @@ func (m *MCP) Invoke(inputs map[string]any) error {
 
 	arguments := m.resolveArguments()
 
-	mcpClient, err := client.NewClient(serverURL, "agent-mcp", "1.0.0", serverName)
+	// 流程中没有用户令牌：外部服务不应收到它，内置 MCP 服务会拒绝未登录的调用
+	mcpClient, err := client.NewClient(serverURL, "agent-mcp", "1.0.0", serverName, "")
 	if err != nil {
 		m.mu.Lock()
 		m.err = "创建 MCP 客户端失败: " + err.Error()

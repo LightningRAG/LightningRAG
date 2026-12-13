@@ -6,9 +6,8 @@ import (
 
 type AutoCodeRouter struct{}
 
-func (s *AutoCodeRouter) InitAutoCodeRouter(Router *gin.RouterGroup, RouterPublic *gin.RouterGroup) {
+func (s *AutoCodeRouter) InitAutoCodeRouter(Router *gin.RouterGroup) {
 	autoCodeRouter := Router.Group("autoCode")
-	publicAutoCodeRouter := RouterPublic.Group("autoCode")
 	{
 		autoCodeRouter.GET("getDB", autoCodeApi.GetDB)         // 获取数据库
 		autoCodeRouter.GET("getTables", autoCodeApi.GetTables) // 获取对应数据库的表
@@ -39,9 +38,9 @@ func (s *AutoCodeRouter) InitAutoCodeRouter(Router *gin.RouterGroup, RouterPubli
 		autoCodeRouter.GET("getPluginList", autoCodePluginApi.GetPluginList) // 获取插件列表
 	}
 	{
-		publicAutoCodeRouter.POST("llmAuto", autoCodeApi.LLMAuto)
-		publicAutoCodeRouter.POST("initMenu", autoCodePluginApi.InitMenu)             // 同步插件菜单
-		publicAutoCodeRouter.POST("initAPI", autoCodePluginApi.InitAPI)               // 同步插件API
-		publicAutoCodeRouter.POST("initDictionary", autoCodePluginApi.InitDictionary) // 同步插件字典
+		autoCodeRouter.POST("llmAuto", autoCodeApi.LLMAuto)
+		autoCodeRouter.POST("initMenu", autoCodePluginApi.InitMenu)             // 同步插件菜单
+		autoCodeRouter.POST("initAPI", autoCodePluginApi.InitAPI)               // 同步插件API
+		autoCodeRouter.POST("initDictionary", autoCodePluginApi.InitDictionary) // 同步插件字典
 	}
 }

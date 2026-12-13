@@ -4,12 +4,14 @@ import (
 	"context"
 	"fmt"
 	"github.com/mark3labs/mcp-go/mcp"
+	"net/http"
+	"net/http/httptest"
 	"testing"
 )
 
 // 测试 MCP 客户端连接
 func TestMcpClientConnection(t *testing.T) {
-	c, err := NewClient("http://localhost:8888/sse", "test-client", "1.0.0", "LightningRAG MCP服务")
+	c, err := NewClient("http://localhost:8888/sse", "test-client", "1.0.0", "LightningRAG MCP服务", "")
 	if err != nil {
 		t.Skipf("MCP server not available: %v", err)
 	}
@@ -18,7 +20,7 @@ func TestMcpClientConnection(t *testing.T) {
 
 func TestTools(t *testing.T) {
 	t.Run("currentTime", func(t *testing.T) {
-		c, err := NewClient("http://localhost:8888/sse", "test-client", "1.0.0", "LightningRAG MCP服务")
+		c, err := NewClient("http://localhost:8888/sse", "test-client", "1.0.0", "LightningRAG MCP服务", "")
 		if err != nil {
 			t.Skipf("MCP server not available: %v", err)
 		}
@@ -47,7 +49,7 @@ func TestTools(t *testing.T) {
 	})
 
 	t.Run("getNickname", func(t *testing.T) {
-		c, err := NewClient("http://localhost:8888/sse", "test-client", "1.0.0", "LightningRAG MCP服务")
+		c, err := NewClient("http://localhost:8888/sse", "test-client", "1.0.0", "LightningRAG MCP服务", "")
 		if err != nil {
 			t.Skipf("MCP server not available: %v", err)
 		}
@@ -90,7 +92,7 @@ func TestTools(t *testing.T) {
 }
 
 func TestGetTools(t *testing.T) {
-	c, err := NewClient("http://localhost:8888/sse", "test-client", "1.0.0", "LightningRAG MCP服务")
+	c, err := NewClient("http://localhost:8888/sse", "test-client", "1.0.0", "LightningRAG MCP服务", "")
 	if err != nil {
 		t.Skipf("MCP server not available: %v", err)
 	}
@@ -127,5 +129,26 @@ func TestGetTools(t *testing.T) {
 			fmt.Println("该工具没有参数")
 		}
 		fmt.Println("-------------------")
+	}
+}
+
+// The user's token must be sent only when the caller passes one.
+func TestNewClientTokenHeader(t *testing.T) {
+	for _, token := range []string{"", "user-token"} {
+		var got []string
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			got = r.Header.Values("x-token")
+			w.WriteHeader(http.StatusUnauthorized)
+		}))
+		if _, err := NewClient(srv.URL, "test-client", "1.0.0", "test", token); err == nil {
+			t.Error("a refused connection must return an error")
+		}
+		srv.Close()
+		if token == "" && len(got) != 0 {
+			t.Errorf("x-token sent without a token: %q", got)
+		}
+		if token != "" && (len(got) != 1 || got[0] != token) {
+			t.Errorf("x-token = %q, want %q", got, token)
+		}
 	}
 }
