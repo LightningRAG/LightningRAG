@@ -7,6 +7,7 @@ import (
 	"github.com/LightningRAG/LightningRAG/server/mcp/client"
 	"github.com/LightningRAG/LightningRAG/server/model/common/response"
 	"github.com/LightningRAG/LightningRAG/server/model/system/request"
+	"github.com/LightningRAG/LightningRAG/server/utils"
 	"github.com/gin-gonic/gin"
 	"github.com/mark3labs/mcp-go/mcp"
 )
@@ -50,7 +51,11 @@ func (a *AutoCodeTemplateApi) MCPList(c *gin.Context) {
 
 	baseUrl := fmt.Sprintf("http://127.0.0.1:%d%s", global.LRAG_CONFIG.System.Addr, global.LRAG_CONFIG.MCP.SSEPath)
 
-	testClient, err := client.NewClient(baseUrl, "testClient", "v1.0.0", global.LRAG_CONFIG.MCP.Name)
+	testClient, err := client.NewClient(baseUrl, "testClient", "v1.0.0", global.LRAG_CONFIG.MCP.Name, utils.GetToken(c))
+	if err != nil {
+		response.FailWithMessage(i18n.Msgf(c, "sys.mcp.create_client_failed", err.Error()), c)
+		return
+	}
 	defer testClient.Close()
 	toolsRequest := mcp.ListToolsRequest{}
 
@@ -99,7 +104,7 @@ func (a *AutoCodeTemplateApi) MCPTest(c *gin.Context) {
 
 	// 创建MCP客户端
 	baseUrl := fmt.Sprintf("http://127.0.0.1:%d%s", global.LRAG_CONFIG.System.Addr, global.LRAG_CONFIG.MCP.SSEPath)
-	testClient, err := client.NewClient(baseUrl, "testClient", "v1.0.0", global.LRAG_CONFIG.MCP.Name)
+	testClient, err := client.NewClient(baseUrl, "testClient", "v1.0.0", global.LRAG_CONFIG.MCP.Name, utils.GetToken(c))
 	if err != nil {
 		response.FailWithMessage(i18n.Msgf(c, "sys.mcp.create_client_failed", err.Error()), c)
 		return

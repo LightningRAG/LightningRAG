@@ -12,6 +12,7 @@ import (
 	"mime/multipart"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 
 	"github.com/LightningRAG/LightningRAG/server/global"
@@ -29,6 +30,11 @@ import (
 var AutoCodePlugin = new(autoCodePlugin)
 
 type autoCodePlugin struct{}
+
+// plugNamePattern 插件名会拼接进文件路径，只允许单个目录名
+var plugNamePattern = regexp.MustCompile(`^[A-Za-z0-9_-]+$`)
+
+var errInvalidPlugName = errors.New("插件名称不合法")
 
 // Install 插件安装
 func (s *autoCodePlugin) Install(file *multipart.FileHeader) (web, server int, err error) {
@@ -275,6 +281,9 @@ func (s *autoCodePlugin) PubPlug(plugName string) (zipPath string, err error) {
 }
 
 func (s *autoCodePlugin) InitMenu(menuInfo request.InitMenu) (err error) {
+	if !plugNamePattern.MatchString(menuInfo.PlugName) {
+		return errInvalidPlugName
+	}
 	menuPath := filepath.Join(global.LRAG_CONFIG.AutoCode.Root, global.LRAG_CONFIG.AutoCode.Server, "plugin", menuInfo.PlugName, "initialize", "menu.go")
 	src, err := os.ReadFile(menuPath)
 	if err != nil {
@@ -318,6 +327,9 @@ func (s *autoCodePlugin) InitMenu(menuInfo request.InitMenu) (err error) {
 }
 
 func (s *autoCodePlugin) InitAPI(apiInfo request.InitApi) (err error) {
+	if !plugNamePattern.MatchString(apiInfo.PlugName) {
+		return errInvalidPlugName
+	}
 	apiPath := filepath.Join(global.LRAG_CONFIG.AutoCode.Root, global.LRAG_CONFIG.AutoCode.Server, "plugin", apiInfo.PlugName, "initialize", "api.go")
 	src, err := os.ReadFile(apiPath)
 	if err != nil {
@@ -343,6 +355,9 @@ func (s *autoCodePlugin) InitAPI(apiInfo request.InitApi) (err error) {
 }
 
 func (s *autoCodePlugin) InitDictionary(dictInfo request.InitDictionary) (err error) {
+	if !plugNamePattern.MatchString(dictInfo.PlugName) {
+		return errInvalidPlugName
+	}
 	dictPath := filepath.Join(global.LRAG_CONFIG.AutoCode.Root, global.LRAG_CONFIG.AutoCode.Server, "plugin", dictInfo.PlugName, "initialize", "dictionary.go")
 	src, err := os.ReadFile(dictPath)
 	if err != nil {

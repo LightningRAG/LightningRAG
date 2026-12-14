@@ -7,8 +7,13 @@ import (
 	"github.com/mark3labs/mcp-go/mcp"
 )
 
-func NewClient(baseUrl, name, version, serverName string) (*mcpClient.Client, error) {
-	client, err := mcpClient.NewSSEMCPClient(baseUrl)
+// NewClient 创建并初始化 MCP 客户端。token 为登录用户的 x-token，仅用于内置 MCP 服务；连接外部服务时传空字符串。
+func NewClient(baseUrl, name, version, serverName, token string) (*mcpClient.Client, error) {
+	headers := map[string]string{}
+	if token != "" {
+		headers["x-token"] = token
+	}
+	client, err := mcpClient.NewSSEMCPClient(baseUrl, mcpClient.WithHeaders(headers))
 	if err != nil {
 		return nil, err
 	}

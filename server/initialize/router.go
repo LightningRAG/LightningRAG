@@ -48,16 +48,8 @@ func Routers() *gin.Engine {
 
 	if !global.LRAG_CONFIG.MCP.Separate {
 
-		sseServer := McpRun()
-
 		// 注册mcp服务
-		Router.GET(global.LRAG_CONFIG.MCP.SSEPath, func(c *gin.Context) {
-			sseServer.SSEHandler().ServeHTTP(c.Writer, c.Request)
-		})
-
-		Router.POST(global.LRAG_CONFIG.MCP.MessagePath, func(c *gin.Context) {
-			sseServer.MessageHandler().ServeHTTP(c.Writer, c.Request)
-		})
+		mountMcp(Router, McpRun())
 	}
 
 	systemRouter := router.RouterGroupApp.System
@@ -109,7 +101,7 @@ func Routers() *gin.Engine {
 		systemRouter.InitSystemRouter(PrivateGroup)                          // system相关路由
 		systemRouter.InitSysVersionRouter(PrivateGroup)                      // 发版相关路由
 		systemRouter.InitCasbinRouter(PrivateGroup)                          // 权限相关路由
-		systemRouter.InitAutoCodeRouter(PrivateGroup, PublicGroup)           // 创建自动化代码
+		systemRouter.InitAutoCodeRouter(PrivateGroup)                        // 创建自动化代码
 		systemRouter.InitAuthorityRouter(PrivateGroup)                       // 注册角色路由
 		systemRouter.InitSysDictionaryRouter(PrivateGroup)                   // 字典管理
 		systemRouter.InitAutoCodeHistoryRouter(PrivateGroup)                 // 自动化代码历史

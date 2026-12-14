@@ -7,6 +7,7 @@ import (
 	"go/parser"
 	"go/token"
 	"log"
+	"strconv"
 )
 
 // AddImport 增加 import 方法
@@ -83,11 +84,11 @@ func CreateMenuStructAst(menus []system.SysBaseMenu) *[]ast.Expr {
 			},
 			&ast.KeyValueExpr{
 				Key:   &ast.Ident{Name: "Path"},
-				Value: &ast.BasicLit{Kind: token.STRING, Value: fmt.Sprintf("\"%s\"", menus[i].Path)},
+				Value: &ast.BasicLit{Kind: token.STRING, Value: strconv.Quote(menus[i].Path)},
 			},
 			&ast.KeyValueExpr{
 				Key:   &ast.Ident{Name: "Name"},
-				Value: &ast.BasicLit{Kind: token.STRING, Value: fmt.Sprintf("\"%s\"", menus[i].Name)},
+				Value: &ast.BasicLit{Kind: token.STRING, Value: strconv.Quote(menus[i].Name)},
 			},
 			&ast.KeyValueExpr{
 				Key:   &ast.Ident{Name: "Hidden"},
@@ -95,7 +96,7 @@ func CreateMenuStructAst(menus []system.SysBaseMenu) *[]ast.Expr {
 			},
 			&ast.KeyValueExpr{
 				Key:   &ast.Ident{Name: "Component"},
-				Value: &ast.BasicLit{Kind: token.STRING, Value: fmt.Sprintf("\"%s\"", menus[i].Component)},
+				Value: &ast.BasicLit{Kind: token.STRING, Value: strconv.Quote(menus[i].Component)},
 			},
 			&ast.KeyValueExpr{
 				Key:   &ast.Ident{Name: "Sort"},
@@ -111,11 +112,11 @@ func CreateMenuStructAst(menus []system.SysBaseMenu) *[]ast.Expr {
 					Elts: []ast.Expr{
 						&ast.KeyValueExpr{
 							Key:   &ast.Ident{Name: "Title"},
-							Value: &ast.BasicLit{Kind: token.STRING, Value: fmt.Sprintf("\"%s\"", menus[i].Title)},
+							Value: &ast.BasicLit{Kind: token.STRING, Value: strconv.Quote(menus[i].Title)},
 						},
 						&ast.KeyValueExpr{
 							Key:   &ast.Ident{Name: "Icon"},
-							Value: &ast.BasicLit{Kind: token.STRING, Value: fmt.Sprintf("\"%s\"", menus[i].Icon)},
+							Value: &ast.BasicLit{Kind: token.STRING, Value: strconv.Quote(menus[i].Icon)},
 						},
 					},
 				},
@@ -134,15 +135,15 @@ func CreateMenuStructAst(menus []system.SysBaseMenu) *[]ast.Expr {
 					Elts: []ast.Expr{
 						&ast.KeyValueExpr{
 							Key:   &ast.Ident{Name: "Type"},
-							Value: &ast.BasicLit{Kind: token.STRING, Value: fmt.Sprintf("\"%s\"", param.Type)},
+							Value: &ast.BasicLit{Kind: token.STRING, Value: strconv.Quote(param.Type)},
 						},
 						&ast.KeyValueExpr{
 							Key:   &ast.Ident{Name: "Key"},
-							Value: &ast.BasicLit{Kind: token.STRING, Value: fmt.Sprintf("\"%s\"", param.Key)},
+							Value: &ast.BasicLit{Kind: token.STRING, Value: strconv.Quote(param.Key)},
 						},
 						&ast.KeyValueExpr{
 							Key:   &ast.Ident{Name: "Value"},
-							Value: &ast.BasicLit{Kind: token.STRING, Value: fmt.Sprintf("\"%s\"", param.Value)},
+							Value: &ast.BasicLit{Kind: token.STRING, Value: strconv.Quote(param.Value)},
 						},
 					},
 				})
@@ -173,11 +174,11 @@ func CreateMenuStructAst(menus []system.SysBaseMenu) *[]ast.Expr {
 					Elts: []ast.Expr{
 						&ast.KeyValueExpr{
 							Key:   &ast.Ident{Name: "Name"},
-							Value: &ast.BasicLit{Kind: token.STRING, Value: fmt.Sprintf("\"%s\"", btn.Name)},
+							Value: &ast.BasicLit{Kind: token.STRING, Value: strconv.Quote(btn.Name)},
 						},
 						&ast.KeyValueExpr{
 							Key:   &ast.Ident{Name: "Desc"},
-							Value: &ast.BasicLit{Kind: token.STRING, Value: fmt.Sprintf("\"%s\"", btn.Desc)},
+							Value: &ast.BasicLit{Kind: token.STRING, Value: strconv.Quote(btn.Desc)},
 						},
 					},
 				})
@@ -210,19 +211,19 @@ func CreateApiStructAst(apis []system.SysApi) *[]ast.Expr {
 		elts := []ast.Expr{ // 结构体的字段
 			&ast.KeyValueExpr{
 				Key:   &ast.Ident{Name: "Path"},
-				Value: &ast.BasicLit{Kind: token.STRING, Value: fmt.Sprintf("\"%s\"", apis[i].Path)},
+				Value: &ast.BasicLit{Kind: token.STRING, Value: strconv.Quote(apis[i].Path)},
 			},
 			&ast.KeyValueExpr{
 				Key:   &ast.Ident{Name: "Description"},
-				Value: &ast.BasicLit{Kind: token.STRING, Value: fmt.Sprintf("\"%s\"", apis[i].Description)},
+				Value: &ast.BasicLit{Kind: token.STRING, Value: strconv.Quote(apis[i].Description)},
 			},
 			&ast.KeyValueExpr{
 				Key:   &ast.Ident{Name: "ApiGroup"},
-				Value: &ast.BasicLit{Kind: token.STRING, Value: fmt.Sprintf("\"%s\"", apis[i].ApiGroup)},
+				Value: &ast.BasicLit{Kind: token.STRING, Value: strconv.Quote(apis[i].ApiGroup)},
 			},
 			&ast.KeyValueExpr{
 				Key:   &ast.Ident{Name: "Method"},
-				Value: &ast.BasicLit{Kind: token.STRING, Value: fmt.Sprintf("\"%s\"", apis[i].Method)},
+				Value: &ast.BasicLit{Kind: token.STRING, Value: strconv.Quote(apis[i].Method)},
 			},
 		}
 		apiElts = append(apiElts, &ast.CompositeLit{
@@ -316,11 +317,11 @@ func CreateDictionaryStructAst(dictionaries []system.SysDictionary) *[]ast.Expr 
 		elts := []ast.Expr{
 			&ast.KeyValueExpr{
 				Key:   &ast.Ident{Name: "Name"},
-				Value: &ast.BasicLit{Kind: token.STRING, Value: fmt.Sprintf("\"%s\"", dictionaries[i].Name)},
+				Value: &ast.BasicLit{Kind: token.STRING, Value: strconv.Quote(dictionaries[i].Name)},
 			},
 			&ast.KeyValueExpr{
 				Key:   &ast.Ident{Name: "Type"},
-				Value: &ast.BasicLit{Kind: token.STRING, Value: fmt.Sprintf("\"%s\"", dictionaries[i].Type)},
+				Value: &ast.BasicLit{Kind: token.STRING, Value: strconv.Quote(dictionaries[i].Type)},
 			},
 			&ast.KeyValueExpr{
 				Key: &ast.Ident{Name: "Status"},
@@ -336,7 +337,7 @@ func CreateDictionaryStructAst(dictionaries []system.SysDictionary) *[]ast.Expr 
 			},
 			&ast.KeyValueExpr{
 				Key:   &ast.Ident{Name: "Desc"},
-				Value: &ast.BasicLit{Kind: token.STRING, Value: fmt.Sprintf("\"%s\"", dictionaries[i].Desc)},
+				Value: &ast.BasicLit{Kind: token.STRING, Value: strconv.Quote(dictionaries[i].Desc)},
 			},
 		}
 
@@ -356,15 +357,15 @@ func CreateDictionaryStructAst(dictionaries []system.SysDictionary) *[]ast.Expr 
 					Elts: []ast.Expr{
 						&ast.KeyValueExpr{
 							Key:   &ast.Ident{Name: "Label"},
-							Value: &ast.BasicLit{Kind: token.STRING, Value: fmt.Sprintf("\"%s\"", detail.Label)},
+							Value: &ast.BasicLit{Kind: token.STRING, Value: strconv.Quote(detail.Label)},
 						},
 						&ast.KeyValueExpr{
 							Key:   &ast.Ident{Name: "Value"},
-							Value: &ast.BasicLit{Kind: token.STRING, Value: fmt.Sprintf("\"%s\"", detail.Value)},
+							Value: &ast.BasicLit{Kind: token.STRING, Value: strconv.Quote(detail.Value)},
 						},
 						&ast.KeyValueExpr{
 							Key:   &ast.Ident{Name: "Extend"},
-							Value: &ast.BasicLit{Kind: token.STRING, Value: fmt.Sprintf("\"%s\"", detail.Extend)},
+							Value: &ast.BasicLit{Kind: token.STRING, Value: strconv.Quote(detail.Extend)},
 						},
 						&ast.KeyValueExpr{
 							Key: &ast.Ident{Name: "Status"},
