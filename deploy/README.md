@@ -12,6 +12,7 @@ This document describes the `deploy/` layout, recommended paths, environment var
 | `docker-compose-online/` | Typical prod/staging: middleware + **GoReleaser all-in-one image** (embedded web + API); see [README.md](./docker-compose-online/README.md). |
 | `docker-compose-online/config/` | Mounted as server `config.docker.yaml` (must match `.env`; include `system.embed-web-ui: true`). |
 | `kubernetes/` | Example Deployment / Service / ConfigMap / Ingress; apply with `kubectl apply -k deploy/kubernetes`. |
+| `floo/` | Run the GoReleaser all-in-one image on [Floo](https://getfloo.com) hosting with Floo managed Postgres (`system.db-type: pgsql`); see [floo/README.md](./floo/README.md). |
 | `docker/` | Legacy all-in-one image (CentOS 7 + MySQL + Redis + Nginx + app); **not recommended** for new setups. |
 | `scripts/verify-deployment.sh` | HTTP checks on one port: `/health`, web root, `/api/health`; `--api-only`, `--wait`; reads `docker-compose-online/.env` for `LRAG_SERVER_PORT` when unset. |
 | `../scripts/sync-web-dist.sh` | At **repo root**: copy `web/dist` → `server/webui/webdist` for `go:embed` (`make build-server-embed-local`). |
@@ -85,6 +86,15 @@ Before production:
 3. Ingress uses `spec.ingressClassName: nginx`; install [Ingress-NGINX](https://kubernetes.github.io/ingress-nginx/) or equivalent; tune `rules.host` and TLS.  
 4. Probes use `GET /health`; if `system.router-prefix` is set, probe path should be `/<prefix>/health`.  
 5. Long-lived connections / large uploads: raise timeouts on Ingress (e.g. `proxy-read-timeout`) in addition to Nginx ConfigMap values.
+
+## Floo
+
+Run the all-in-one image on [Floo](https://getfloo.com) hosting with Floo
+managed Postgres instead of the Compose MySQL container: set
+`system.db-type: pgsql` and fill in the `pgsql` section of
+`config.docker.yaml` with the Floo Postgres credentials. See
+**[floo/README.md](./floo/README.md)** for the MCP setup, config, and verify
+steps.
 
 ## Config consistency
 
