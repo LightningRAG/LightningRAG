@@ -83,7 +83,24 @@
           </template>
         </el-table-column>
         <el-table-column align="left" :label="$t('admin.oauth.colScopes')" prop="scopes" min-width="140" show-overflow-tooltip />
-        <el-table-column align="left" :label="$t('admin.oauth.colDefaultRole')" prop="defaultAuthorityId" width="120" />
+        <el-table-column align="left" :label="$t('admin.oauth.colAllowedDomains')" min-width="150" show-overflow-tooltip>
+          <template #default="scope">
+            <span v-if="scope.row.allowedEmailDomains">{{ scope.row.allowedEmailDomains }}</span>
+            <span v-else class="text-gray-400 text-xs">—</span>
+          </template>
+        </el-table-column>
+        <el-table-column align="left" :label="$t('admin.oauth.colDefaultRole')" min-width="160">
+          <template #default="scope">
+            <el-tag
+              v-if="Number(scope.row.defaultAuthorityId) === SUPER_ADMIN_AUTHORITY_ID"
+              size="small"
+              type="danger"
+            >
+              {{ formatAuthorityLabel(scope.row.defaultAuthorityId) }} · {{ $t('admin.oauth.superAdminBlockedTag') }}
+            </el-tag>
+            <span v-else>{{ formatAuthorityLabel(scope.row.defaultAuthorityId) }}</span>
+          </template>
+        </el-table-column>
         <el-table-column align="left" :label="$t('admin.oauth.colActions')" min-width="220" fixed="right">
           <template #default="scope">
             <el-button type="primary" link icon="edit" @click="openEdit(scope.row)">{{ $t('common.change') }}</el-button>
@@ -142,8 +159,30 @@
         <el-form-item :label="$t('admin.oauth.colScopes')">
           <el-input v-model="form.scopes" :placeholder="$t('admin.oauth.phScopes')" clearable />
         </el-form-item>
-        <el-form-item :label="$t('admin.oauth.colDefaultRole')">
-          <el-input-number v-model="form.defaultAuthorityId" :min="1" :step="1" controls-position="right" style="width: 100%" />
+        <el-form-item :label="$t('admin.oauth.colDefaultRole')" required>
+          <el-select
+            v-model="form.defaultAuthorityId"
+            style="width: 100%"
+            filterable
+            :placeholder="$t('admin.oauth.phDefaultAuthority')"
+          >
+            <el-option
+              v-for="opt in authoritySelectOptions"
+              :key="opt.value"
+              :label="opt.isSuperAdmin ? `${opt.name} (${opt.value}) — ${$t('admin.oauth.superAdminOptionSuffix')}` : `${opt.name} (${opt.value})`"
+              :value="opt.value"
+              :disabled="opt.isSuperAdmin"
+            />
+          </el-select>
+          <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">{{ $t('admin.oauth.hintDefaultAuthority') }}</div>
+        </el-form-item>
+        <el-form-item :label="$t('admin.oauth.colAllowedDomains')">
+          <el-input
+            v-model="form.allowedEmailDomains"
+            :placeholder="$t('admin.oauth.phAllowedEmailDomains')"
+            clearable
+          />
+          <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">{{ $t('admin.oauth.hintAllowedEmailDomains') }}</div>
         </el-form-item>
         <el-form-item :label="$t('common.colRemark')">
           <el-input v-model="form.extra" type="textarea" :rows="4" :placeholder="$t('admin.oauth.phExtraJson')" />
@@ -168,6 +207,7 @@
     oauthProviderUpdate,
     oauthProviderDelete
   } from '@/api/sysOAuthProvider'
+  import { getAuthorityList } from '@/api/authority'
   import { ref, computed, watch, onMounted } from 'vue'
   import { useI18n } from 'vue-i18n'
   import { ElMessage, ElMessageBox } from 'element-plus'
@@ -175,6 +215,9 @@
   import WarningBar from '@/components/warningBar/warningBar.vue'
 
   defineOptions({ name: 'QuickOAuthSettings' })
+
+  const SUPER_ADMIN_AUTHORITY_ID = 888
+  const DEFAULT_OAUTH_AUTHORITY_ID = 8882
 
   const { t } = useI18n()
   const tableData = ref([])
@@ -185,6 +228,7 @@
   const editId = ref(null)
   const submitting = ref(false)
   const kindOptions = ref([])
+  const authorityOptions = ref([])
   const globalForm = ref({
     frontendRedirect: '',
     secretKey: ''
@@ -302,9 +346,69 @@
     clientId: '',
     clientSecret: '',
     scopes: '',
-    defaultAuthorityId: 888,
+    defaultAuthorityId: DEFAULT_OAUTH_AUTHORITY_ID,
+    allowedEmailDomains: '',
     extra: ''
   })
+
+  const flattenAuthorities = (list) => {
+    const out = []
+    const walk = (nodes) => {
+      if (!Array.isArray(nodes)) return
+      for (const a of nodes) {
+        if (!a) continue
+        const id = Number(a.authorityId)
+        if (id > 0) {
+          out.push({
+            value: id,
+            name: String(a.authorityName || '').trim() || String(id),
+            isSuperAdmin: id === SUPER_ADMIN_AUTHORITY_ID
+          })
+        }
+        if (a.children?.length) walk(a.children)
+      }
+    }
+    walk(Array.isArray(list) ? list : list ? [list] : [])
+    return out
+  }
+
+  const loadAuthorities = async () => {
+    try {
+      const res = await getAuthorityList()
+      if (res.code === 0 && res.data) {
+        authorityOptions.value = flattenAuthorities(Array.isArray(res.data) ? res.data : [res.data])
+      }
+    } catch {
+      /* 忽略加载失败，使用默认角色兜底 */
+    }
+  }
+
+  const authoritySelectOptions = computed(() => {
+    const opts = [...authorityOptions.value]
+    if (!opts.some((o) => o.value === DEFAULT_OAUTH_AUTHORITY_ID)) {
+      opts.unshift({
+        value: DEFAULT_OAUTH_AUTHORITY_ID,
+        name: t('admin.oauth.defaultRoleFallbackName'),
+        isSuperAdmin: false
+      })
+    }
+    const cur = Number(form.value.defaultAuthorityId)
+    if (cur > 0 && !opts.some((o) => o.value === cur)) {
+      opts.push({
+        value: cur,
+        name: String(cur),
+        isSuperAdmin: cur === SUPER_ADMIN_AUTHORITY_ID
+      })
+    }
+    return opts
+  })
+
+  const formatAuthorityLabel = (id) => {
+    const n = Number(id)
+    if (!n) return String(DEFAULT_OAUTH_AUTHORITY_ID)
+    const hit = authorityOptions.value.find((o) => o.value === n)
+    return hit ? `${hit.name} (${n})` : String(n)
+  }
 
   const defaultIconForKind = (kind) => {
     const k = String(kind || '').trim().toLowerCase()
@@ -373,7 +477,8 @@
       clientId: '',
       clientSecret: '',
       scopes: '',
-      defaultAuthorityId: 888,
+      defaultAuthorityId: DEFAULT_OAUTH_AUTHORITY_ID,
+      allowedEmailDomains: '',
       extra: ''
     }
   }
@@ -398,7 +503,8 @@
       clientId: d.clientId || '',
       clientSecret: '',
       scopes: d.scopes || '',
-      defaultAuthorityId: d.defaultAuthorityId || 888,
+      defaultAuthorityId: d.defaultAuthorityId || DEFAULT_OAUTH_AUTHORITY_ID,
+      allowedEmailDomains: d.allowedEmailDomains || '',
       extra: d.extra && Object.keys(d.extra).length ? JSON.stringify(d.extra, null, 2) : ''
     }
     dialogVisible.value = true
@@ -415,6 +521,11 @@
       ElMessage.warning(t('admin.oauth.phClientSecret'))
       return
     }
+    const roleId = Number(form.value.defaultAuthorityId)
+    if (!roleId || roleId === SUPER_ADMIN_AUTHORITY_ID) {
+      ElMessage.warning(t('admin.oauth.superAdminRoleForbidden'))
+      return
+    }
     submitting.value = true
     try {
       if (!editId.value) {
@@ -426,7 +537,8 @@
           clientId: form.value.clientId,
           clientSecret: form.value.clientSecret,
           scopes: form.value.scopes,
-          defaultAuthorityId: form.value.defaultAuthorityId || 888
+          defaultAuthorityId: roleId,
+          allowedEmailDomains: String(form.value.allowedEmailDomains || '').trim()
         }
         if (extraObj !== undefined) {
           payload.extra = extraObj
@@ -445,7 +557,8 @@
           buttonIcon: normalizeButtonIconPayload(),
           clientId: form.value.clientId,
           scopes: form.value.scopes,
-          defaultAuthorityId: form.value.defaultAuthorityId || 888
+          defaultAuthorityId: roleId,
+          allowedEmailDomains: String(form.value.allowedEmailDomains || '').trim()
         }
         if (form.value.clientSecret) {
           body.clientSecret = form.value.clientSecret
@@ -482,6 +595,7 @@
   onMounted(() => {
     loadGlobal()
     loadKinds()
+    loadAuthorities()
     loadList()
   })
 </script>

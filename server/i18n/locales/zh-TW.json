@@ -256,6 +256,11 @@
   "svc.oauth.invalid_callback": "回呼 URL 無效",
   "svc.oauth.setting_not_found": "OAuth 設定不存在",
   "svc.oauth.kind_required": "kind 不能為空",
+  "svc.oauth.super_admin_role_forbidden": "超級管理員角色（888）禁止用於 OAuth 自動註冊",
+  "svc.oauth.privileged_role_forbidden": "具備系統管理權限的角色禁止用於 OAuth 自動註冊",
+  "svc.oauth.default_role_not_found": "指定的預設角色不存在",
+  "svc.oauth.invalid_allowed_email_domains": "允許的電子郵件網域包含無效格式",
+  "svc.oauth.email_domain_not_allowed": "目前電子郵件網域不在該 OAuth 平台的允許清單中",
 
   "svc.kb.not_found": "知識庫不存在",
   "svc.kb.unsupported_format": "暫不支援 %s 格式",

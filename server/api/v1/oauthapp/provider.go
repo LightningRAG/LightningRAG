@@ -23,7 +23,7 @@ func (a *OAuthProviderApi) Create(c *gin.Context) {
 	}
 	if err := svc.SysOAuthProviderServiceApp.Create(req); err != nil {
 		global.LRAG_LOG.Warn("oauth provider create", zap.Error(err))
-		response.FailWithMessage(err.Error(), c)
+		response.FailWithError(c, err)
 		return
 	}
 	response.OkWithMessage(i18n.Msg(c, "common.create_success"), c)
@@ -37,7 +37,7 @@ func (a *OAuthProviderApi) Update(c *gin.Context) {
 	}
 	if err := svc.SysOAuthProviderServiceApp.Update(req); err != nil {
 		global.LRAG_LOG.Warn("oauth provider update", zap.Error(err))
-		response.FailWithMessage(i18n.Msg(c, "common.update_failed"), c)
+		response.FailWithError(c, err)
 		return
 	}
 	response.OkWithMessage(i18n.Msg(c, "common.update_success"), c)

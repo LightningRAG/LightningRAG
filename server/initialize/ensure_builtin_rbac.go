@@ -37,6 +37,7 @@ func EnsureBuiltinRBACDataInDB() {
 	EnsureOAuthCasbin()
 	EnsureOAuthQuickLoginMenu()
 	EnsureAutoCodeAccess()
+	EnsureOAuthDefaultUserRole()
 	SyncMenuTitleKeys()
 	SyncMenuEnglishDefaultTitles()
 }

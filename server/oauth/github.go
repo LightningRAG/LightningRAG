@@ -92,9 +92,9 @@ func (githubProvider) FetchProfile(ctx context.Context, tok *oauth2.Token, rc Ru
 		return nil, err
 	}
 	sub := strconv.FormatInt(int64(u.ID), 10)
-	email := u.Email
+	email, _ := githubPrimaryEmail(ctx, tok.AccessToken, apiBase)
 	if email == "" {
-		email, _ = githubPrimaryEmail(ctx, tok.AccessToken, apiBase)
+		email = strings.TrimSpace(u.Email)
 	}
 	name := u.Name
 	if name == "" {

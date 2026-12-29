@@ -14,9 +14,10 @@ type SysOAuthProvider struct {
 	ButtonIcon         string         `json:"buttonIcon" gorm:"column:button_icon;type:mediumtext;comment:登录按钮小图标：图片 URL 或 data:image/*;base64,..."`
 	ClientID           string         `json:"clientId" gorm:"size:512;comment:客户端ID"`
 	ClientSecretEnc    string         `json:"-" gorm:"column:client_secret_enc;size:1024;comment:客户端密钥密文"`
-	Scopes             string         `json:"scopes" gorm:"size:512;comment:空格分隔Scope，空则用内置默认"`
-	Extra              common.JSONMap `json:"extra" gorm:"type:text;comment:扩展 JSON，如 microsoft 的 tenant"`
-	DefaultAuthorityID uint           `json:"defaultAuthorityId" gorm:"default:888;comment:自动注册用户的角色ID"`
+	Scopes              string         `json:"scopes" gorm:"size:512;comment:空格分隔Scope，空则用内置默认"`
+	Extra               common.JSONMap `json:"extra" gorm:"type:text;comment:扩展 JSON，如 microsoft 的 tenant"`
+	DefaultAuthorityID  uint           `json:"defaultAuthorityId" gorm:"default:8882;comment:自动注册用户的角色ID（禁止为超级管理员888）"`
+	AllowedEmailDomains string         `json:"allowedEmailDomains" gorm:"column:allowed_email_domains;size:1024;comment:允许登录的邮箱域名，逗号或空白分隔，留空不限制"`
 }
 
 func (SysOAuthProvider) TableName() string {

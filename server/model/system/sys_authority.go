@@ -4,6 +4,13 @@ import (
 	"time"
 )
 
+const (
+	// SuperAdminAuthorityID 超级管理员角色 ID（拥有全部系统管理权限，禁止用于 OAuth 自动注册）
+	SuperAdminAuthorityID uint = 888
+	// DefaultOAuthAuthorityID OAuth 自动注册默认分配的普通用户角色 ID（无后台管理权限）
+	DefaultOAuthAuthorityID uint = 8882
+)
+
 type SysAuthority struct {
 	CreatedAt       time.Time       // 创建时间
 	UpdatedAt       time.Time       // 更新时间

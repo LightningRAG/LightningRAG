@@ -256,6 +256,11 @@
   "svc.oauth.invalid_callback": "Invalid callback URL",
   "svc.oauth.setting_not_found": "OAuth setting not found",
   "svc.oauth.kind_required": "Kind is required",
+  "svc.oauth.super_admin_role_forbidden": "Super admin role (888) cannot be used for automatic OAuth sign-up",
+  "svc.oauth.privileged_role_forbidden": "Roles with system administration privileges cannot be used for automatic OAuth sign-up",
+  "svc.oauth.default_role_not_found": "The specified default role does not exist",
+  "svc.oauth.invalid_allowed_email_domains": "Allowed email domains contain an invalid domain name",
+  "svc.oauth.email_domain_not_allowed": "Your email domain is not allowed to sign in with this OAuth provider",
 
   "svc.kb.not_found": "Knowledge base not found",
   "svc.kb.unsupported_format": "Unsupported file format: %s",

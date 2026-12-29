@@ -256,6 +256,11 @@
   "svc.oauth.invalid_callback": "回调URL无效",
   "svc.oauth.setting_not_found": "OAuth 设置不存在",
   "svc.oauth.kind_required": "kind 不能为空",
+  "svc.oauth.super_admin_role_forbidden": "超级管理员角色（888）禁止用于 OAuth 自动注册",
+  "svc.oauth.privileged_role_forbidden": "具备系统管理权限的角色禁止用于 OAuth 自动注册",
+  "svc.oauth.default_role_not_found": "指定的默认角色不存在",
+  "svc.oauth.invalid_allowed_email_domains": "允许的邮箱域名包含非法格式",
+  "svc.oauth.email_domain_not_allowed": "当前邮箱域名不在该 OAuth 平台的允许列表中",
 
   "svc.kb.not_found": "知识库不存在",
   "svc.kb.unsupported_format": "暂不支持 %s 格式",

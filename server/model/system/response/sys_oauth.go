@@ -20,9 +20,10 @@ type SysOAuthProviderAdmin struct {
 	ButtonIconPreview  string                 `json:"buttonIconPreview"`
 	ClientID           string                 `json:"clientId"`
 	ClientSecretSet    bool                   `json:"clientSecretSet"`
-	Scopes             string                 `json:"scopes"`
-	Extra              map[string]interface{} `json:"extra"`
-	DefaultAuthorityID uint                   `json:"defaultAuthorityId"`
+	Scopes              string                 `json:"scopes"`
+	Extra               map[string]interface{} `json:"extra"`
+	DefaultAuthorityID  uint                   `json:"defaultAuthorityId"`
+	AllowedEmailDomains string                 `json:"allowedEmailDomains"`
 }
 
 // OAuthPublicProvider 登录页展示的已启用平台

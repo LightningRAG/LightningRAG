@@ -46,9 +46,10 @@ func (s *SysOAuthProviderService) toAdmin(m system.SysOAuthProvider) systemRes.S
 		ButtonIconPreview:  preview,
 		ClientID:           m.ClientID,
 		ClientSecretSet:    m.ClientSecretEnc != "",
-		Scopes:             m.Scopes,
-		Extra:              ex,
-		DefaultAuthorityID: m.DefaultAuthorityID,
+		Scopes:              m.Scopes,
+		Extra:               ex,
+		DefaultAuthorityID:  m.DefaultAuthorityID,
+		AllowedEmailDomains: m.AllowedEmailDomains,
 	}
 }
 
@@ -79,18 +80,26 @@ func (s *SysOAuthProviderService) Create(req systemReq.SysOAuthProviderCreate) e
 	}
 	authID := req.DefaultAuthorityID
 	if authID == 0 {
-		authID = 888
+		authID = system.DefaultOAuthAuthorityID
+	}
+	if err := ValidateDefaultAuthorityID(global.LRAG_DB, authID); err != nil {
+		return err
+	}
+	allowedDomains, err := NormalizeAllowedEmailDomains(req.AllowedEmailDomains)
+	if err != nil {
+		return err
 	}
 	row := system.SysOAuthProvider{
-		Kind:               kindNorm,
-		Enabled:            req.Enabled,
-		DisplayName:        strings.TrimSpace(req.DisplayName),
-		ButtonIcon:         bi,
-		ClientID:           strings.TrimSpace(req.ClientID),
-		ClientSecretEnc:    enc,
-		Scopes:             strings.TrimSpace(req.Scopes),
-		Extra:              req.Extra,
-		DefaultAuthorityID: authID,
+		Kind:                kindNorm,
+		Enabled:             req.Enabled,
+		DisplayName:         strings.TrimSpace(req.DisplayName),
+		ButtonIcon:          bi,
+		ClientID:            strings.TrimSpace(req.ClientID),
+		ClientSecretEnc:     enc,
+		Scopes:              strings.TrimSpace(req.Scopes),
+		Extra:               req.Extra,
+		DefaultAuthorityID:  authID,
+		AllowedEmailDomains: allowedDomains,
 	}
 	return global.LRAG_DB.Create(&row).Error
 }
@@ -104,8 +113,10 @@ func (s *SysOAuthProviderService) Update(req systemReq.SysOAuthProviderUpdate) e
 		return err
 	}
 	updates := map[string]interface{}{}
+	targetEnabled := row.Enabled
 	if req.Enabled != nil {
 		updates["enabled"] = *req.Enabled
+		targetEnabled = *req.Enabled
 	}
 	if req.DisplayName != "" {
 		updates["display_name"] = strings.TrimSpace(req.DisplayName)
@@ -126,8 +137,28 @@ func (s *SysOAuthProviderService) Update(req systemReq.SysOAuthProviderUpdate) e
 	if req.Extra != nil {
 		updates["extra"] = req.Extra
 	}
+	targetAuthID := row.DefaultAuthorityID
 	if req.DefaultAuthorityID != nil {
-		updates["default_authority_id"] = *req.DefaultAuthorityID
+		aid := *req.DefaultAuthorityID
+		if aid == 0 {
+			aid = system.DefaultOAuthAuthorityID
+		}
+		if err := ValidateDefaultAuthorityID(global.LRAG_DB, aid); err != nil {
+			return err
+		}
+		updates["default_authority_id"] = aid
+		targetAuthID = aid
+	} else if targetEnabled {
+		if err := ValidateDefaultAuthorityID(global.LRAG_DB, targetAuthID); err != nil {
+			return err
+		}
+	}
+	if req.AllowedEmailDomains != nil {
+		allowedDomains, err := NormalizeAllowedEmailDomains(*req.AllowedEmailDomains)
+		if err != nil {
+			return err
+		}
+		updates["allowed_email_domains"] = allowedDomains
 	}
 	if req.ButtonIcon != nil {
 		v := strings.TrimSpace(*req.ButtonIcon)

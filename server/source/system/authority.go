@@ -44,9 +44,10 @@ func (i *initAuthority) InitializeData(ctx context.Context) (context.Context, er
 		return ctx, system.ErrMissingDBContext
 	}
 	entities := []sysModel.SysAuthority{
-		{AuthorityId: 888, AuthorityName: "Default user", ParentId: utils.Pointer[uint](0), DefaultRouter: "dashboard"},
+		{AuthorityId: sysModel.SuperAdminAuthorityID, AuthorityName: "Super Admin", ParentId: utils.Pointer[uint](0), DefaultRouter: "dashboard"},
 		{AuthorityId: 9528, AuthorityName: "Test role", ParentId: utils.Pointer[uint](0), DefaultRouter: "dashboard"},
-		{AuthorityId: 8881, AuthorityName: "Default user (sub-role)", ParentId: utils.Pointer[uint](888), DefaultRouter: "dashboard"},
+		{AuthorityId: 8881, AuthorityName: "Super Admin (sub-role)", ParentId: utils.Pointer[uint](sysModel.SuperAdminAuthorityID), DefaultRouter: "dashboard"},
+		{AuthorityId: sysModel.DefaultOAuthAuthorityID, AuthorityName: "Standard user", ParentId: utils.Pointer[uint](0), DefaultRouter: "dashboard"},
 	}
 
 	if err := db.Create(&entities).Error; err != nil {
@@ -55,9 +56,10 @@ func (i *initAuthority) InitializeData(ctx context.Context) (context.Context, er
 	// data authority
 	if err := db.Model(&entities[0]).Association("DataAuthorityId").Replace(
 		[]*sysModel.SysAuthority{
-			{AuthorityId: 888},
+			{AuthorityId: sysModel.SuperAdminAuthorityID},
 			{AuthorityId: 9528},
 			{AuthorityId: 8881},
+			{AuthorityId: sysModel.DefaultOAuthAuthorityID},
 		}); err != nil {
 		return ctx, errors.Wrapf(err, "%s表数据初始化失败!",
 			db.Model(&entities[0]).Association("DataAuthorityId").Relationship.JoinTable.Name)
@@ -69,6 +71,13 @@ func (i *initAuthority) InitializeData(ctx context.Context) (context.Context, er
 		}); err != nil {
 		return ctx, errors.Wrapf(err, "%s表数据初始化失败!",
 			db.Model(&entities[1]).Association("DataAuthorityId").Relationship.JoinTable.Name)
+	}
+	if err := db.Model(&entities[3]).Association("DataAuthorityId").Replace(
+		[]*sysModel.SysAuthority{
+			{AuthorityId: sysModel.DefaultOAuthAuthorityID},
+		}); err != nil {
+		return ctx, errors.Wrapf(err, "%s表数据初始化失败!",
+			db.Model(&entities[3]).Association("DataAuthorityId").Relationship.JoinTable.Name)
 	}
 
 	next := context.WithValue(ctx, i.InitializerName(), entities)

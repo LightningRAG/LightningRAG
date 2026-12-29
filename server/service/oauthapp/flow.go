@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/LightningRAG/LightningRAG/server/global"
+	"github.com/LightningRAG/LightningRAG/server/i18n"
 	sysmodel "github.com/LightningRAG/LightningRAG/server/model/system"
 	systemRes "github.com/LightningRAG/LightningRAG/server/model/system/response"
 	idpoauth "github.com/LightningRAG/LightningRAG/server/oauth"
@@ -217,9 +218,15 @@ func (s *OAuthFlowService) OAuthHandleCallback(c *gin.Context, kind, code, state
 	if prof.Subject == "" {
 		return "", "token", errors.New("empty subject from provider")
 	}
+	if !IsEmailDomainAllowed(prof.Email, row.AllowedEmailDomains) {
+		return "", "domain", i18n.NewError("svc.oauth.email_domain_not_allowed")
+	}
 
 	user, err := s.ensureOAuthUser(c, flowKind, prof, row)
 	if err != nil {
+		if IsForbiddenOAuthRoleError(err) {
+			return "", "role", err
+		}
 		return "", "user", err
 	}
 	if user.Enable != 1 {
@@ -279,7 +286,10 @@ func (s *OAuthFlowService) ensureOAuthUser(c *gin.Context, kind string, prof *id
 
 	aid := prov.DefaultAuthorityID
 	if aid == 0 {
-		aid = 888
+		aid = sysmodel.DefaultOAuthAuthorityID
+	}
+	if err := ValidateDefaultAuthorityID(global.LRAG_DB, aid); err != nil {
+		return sysmodel.SysUser{}, err
 	}
 	u := sysmodel.SysUser{
 		UUID:        uuid.New(),

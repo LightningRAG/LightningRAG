@@ -54,38 +54,39 @@ func (i *initMenuAuthority) InitializeData(ctx context.Context) (next context.Co
 		menuMap[menu.ID] = menu
 	}
 
-	// 为不同角色分配不同权限
-	// 1. 超级管理员角色(888) - 拥有所有菜单权限
-	if err = db.Model(&authorities[0]).Association("SysBaseMenus").Replace(allMenus); err != nil {
-		return next, errors.Wrap(err, "为超级管理员分配菜单失败")
+	authByID := make(map[uint]*sysModel.SysAuthority, len(authorities))
+	for idx := range authorities {
+		authByID[authorities[idx].AuthorityId] = &authorities[idx]
 	}
 
-	// 2. 普通用户角色(8881) - 仅拥有基础功能菜单
-	// 仅选择部分父级菜单及其子菜单
-	var menu8881 []sysModel.SysBaseMenu
+	// 为不同角色分配不同权限
+	// 1. 超级管理员角色(888) - 拥有所有菜单权限
+	if auth := authByID[sysModel.SuperAdminAuthorityID]; auth != nil {
+		if err = db.Model(auth).Association("SysBaseMenus").Replace(allMenus); err != nil {
+			return next, errors.Wrap(err, "为超级管理员分配菜单失败")
+		}
+	}
 
-	// 添加仪表盘、关于我们和个人信息菜单
+	// 2. 子角色(8881) - 仅拥有基础功能菜单
+	var menu8881 []sysModel.SysBaseMenu
 	for _, menu := range allMenus {
 		if menu.ParentId == 0 && (menu.Name == "dashboard" || menu.Name == "about" || menu.Name == "person" || menu.Name == "state") {
 			menu8881 = append(menu8881, menu)
 		}
 	}
-
-	if err = db.Model(&authorities[1]).Association("SysBaseMenus").Replace(menu8881); err != nil {
-		return next, errors.Wrap(err, "为普通用户分配菜单失败")
+	if auth := authByID[8881]; auth != nil {
+		if err = db.Model(auth).Association("SysBaseMenus").Replace(menu8881); err != nil {
+			return next, errors.Wrap(err, "为子角色分配菜单失败")
+		}
 	}
 
 	// 3. 测试角色(9528) - 拥有部分菜单权限
 	var menu9528 []sysModel.SysBaseMenu
-
-	// 添加所有父级菜单
 	for _, menu := range allMenus {
 		if menu.ParentId == 0 {
 			menu9528 = append(menu9528, menu)
 		}
 	}
-
-	// 添加部分子菜单 - 系统工具、示例文件等模块的子菜单
 	for _, menu := range allMenus {
 		parentName := ""
 		if menu.ParentId > 0 && menuMap[menu.ParentId].Name != "" {
@@ -96,9 +97,35 @@ func (i *initMenuAuthority) InitializeData(ctx context.Context) (next context.Co
 			menu9528 = append(menu9528, menu)
 		}
 	}
+	if auth := authByID[9528]; auth != nil {
+		if err = db.Model(auth).Association("SysBaseMenus").Replace(menu9528); err != nil {
+			return next, errors.Wrap(err, "为测试角色分配菜单失败")
+		}
+	}
 
-	if err = db.Model(&authorities[2]).Association("SysBaseMenus").Replace(menu9528); err != nil {
-		return next, errors.Wrap(err, "为测试角色分配菜单失败")
+	// 4. 标准普通用户角色(8882) - 仅拥有基础页面与个人 RAG 菜单，无任何系统管理菜单
+	var menuStandard []sysModel.SysBaseMenu
+	standardRagChildren := map[string]bool{
+		"knowledgeBase":        true,
+		"ragDocumentRetrieval": true,
+		"ragDocuments":         true,
+		"ragKnowledgeGraph":    true,
+		"conversation":         true,
+		"ragAgent":             true,
+		"ragAgentEditor":       true,
+		"ragModel":             true,
+	}
+	for _, menu := range allMenus {
+		if menu.ParentId == 0 && (menu.Name == "dashboard" || menu.Name == "about" || menu.Name == "person" || menu.Name == "rag") {
+			menuStandard = append(menuStandard, menu)
+		} else if menu.ParentId > 0 && menuMap[menu.ParentId].Name == "rag" && standardRagChildren[menu.Name] {
+			menuStandard = append(menuStandard, menu)
+		}
+	}
+	if auth := authByID[sysModel.DefaultOAuthAuthorityID]; auth != nil {
+		if err = db.Model(auth).Association("SysBaseMenus").Replace(menuStandard); err != nil {
+			return next, errors.Wrap(err, "为标准普通用户分配菜单失败")
+		}
 	}
 
 	return next, nil

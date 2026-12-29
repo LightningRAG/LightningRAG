@@ -52,17 +52,22 @@ func (googleProvider) FetchProfile(ctx context.Context, tok *oauth2.Token, _ Run
 		return nil, fmt.Errorf("google userinfo: HTTP %d %s", resp.StatusCode, string(body))
 	}
 	var u struct {
-		ID      string `json:"id"`
-		Email   string `json:"email"`
-		Name    string `json:"name"`
-		Picture string `json:"picture"`
+		ID            string `json:"id"`
+		Email         string `json:"email"`
+		VerifiedEmail *bool  `json:"verified_email"`
+		Name          string `json:"name"`
+		Picture       string `json:"picture"`
 	}
 	if err := json.Unmarshal(body, &u); err != nil {
 		return nil, err
 	}
+	email := u.Email
+	if u.VerifiedEmail != nil && !*u.VerifiedEmail {
+		email = ""
+	}
 	return &NormalizedProfile{
 		Subject:   u.ID,
-		Email:     u.Email,
+		Email:     email,
 		Name:      u.Name,
 		AvatarURL: u.Picture,
 	}, nil
