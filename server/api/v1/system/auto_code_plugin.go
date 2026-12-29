@@ -32,13 +32,13 @@ func (a *AutoCodePluginApi) Install(c *gin.Context) {
 		return
 	}
 	web, server, err := autoCodePluginService.Install(header)
-	webStr := "web插件安装成功"
-	serverStr := "server插件安装成功"
+	webStr := i18n.Msg(c, "sys.plugin.web_install_success")
+	serverStr := i18n.Msg(c, "sys.plugin.server_install_success")
 	if web == -1 {
-		webStr = "web端插件未成功安装，请按照文档自行解压安装，如果为纯后端插件请忽略此条提示"
+		webStr = i18n.Msg(c, "sys.plugin.web_install_manual")
 	}
 	if server == -1 {
-		serverStr = "server端插件未成功安装，请按照文档自行解压安装，如果为纯前端插件请忽略此条提示"
+		serverStr = i18n.Msg(c, "sys.plugin.server_install_manual")
 	}
 	if err != nil {
 		response.FailWithError(c, err)

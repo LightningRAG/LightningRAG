@@ -34,40 +34,7 @@
 
     </el-tooltip>
 
-    <el-tooltip
-      class=""
-      effect="dark"
-      :content="$t('settings.language.label')"
-      placement="bottom"
-    >
-      <div class="inline-block">
-        <el-dropdown trigger="click" @command="handleLocaleChange">
-          <span
-            class="w-8 h-8 p-2 rounded-full flex items-center justify-center shadow border border-gray-200 dark:border-gray-600 cursor-pointer border-solid"
-          >
-            <el-icon>
-              <Icon icon="mdi:web" />
-            </el-icon>
-          </span>
-          <template #dropdown>
-            <el-dropdown-menu>
-              <el-dropdown-item
-                v-for="opt in localeMenuOptions"
-                :key="opt.value"
-                :command="opt.value"
-              >
-                <span class="flex items-center justify-between gap-6 min-w-[10rem]">
-                  <span>{{ $t(opt.labelKey) }}</span>
-                  <el-icon v-if="locale === opt.value" class="text-[var(--el-color-primary)]">
-                    <Check />
-                  </el-icon>
-                </span>
-              </el-dropdown-item>
-            </el-dropdown-menu>
-          </template>
-        </el-dropdown>
-      </div>
-    </el-tooltip>
+    <LocaleSwitcher />
 
     <el-tooltip
       class=""
@@ -103,31 +70,7 @@
   import { ref, onBeforeUnmount } from 'vue'
   import { emitter } from '@/utils/bus.js'
   import CommandMenu from '@/components/commandMenu/index.vue'
-  import { useI18n } from 'vue-i18n'
-  import { Check } from '@element-plus/icons-vue'
-  import { Icon } from '@iconify/vue'
-  import { setLocale } from '@/locale'
-
-  const { locale } = useI18n()
-
-  const localeMenuOptions = [
-    { value: 'en', labelKey: 'settings.language.optionEn' },
-    { value: 'zh-CN', labelKey: 'settings.language.optionZhCN' },
-    { value: 'zh-TW', labelKey: 'settings.language.optionZhTW' },
-    { value: 'ja', labelKey: 'settings.language.optionJa' },
-    { value: 'ko', labelKey: 'settings.language.optionKo' },
-    { value: 'fr', labelKey: 'settings.language.optionFr' },
-    { value: 'de', labelKey: 'settings.language.optionDe' },
-    { value: 'es', labelKey: 'settings.language.optionEs' },
-    { value: 'it', labelKey: 'settings.language.optionIt' },
-    { value: 'pt-BR', labelKey: 'settings.language.optionPtBR' },
-    { value: 'ru', labelKey: 'settings.language.optionRu' },
-    { value: 'vi', labelKey: 'settings.language.optionVi' },
-    { value: 'th', labelKey: 'settings.language.optionTh' },
-    { value: 'id', labelKey: 'settings.language.optionId' }
-  ]
-
-  const handleLocaleChange = (code) => setLocale(code)
+  import LocaleSwitcher from '@/components/localeSwitcher/index.vue'
 
   const appStore = useAppStore()
   const showSettingDrawer = ref(false)

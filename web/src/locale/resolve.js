@@ -2,14 +2,13 @@ import { DEFAULT_LOCALE, SUPPORTED_LOCALES, STORAGE_KEY } from './constants.js'
 
 /**
  * Map BCP-47 / navigator value to one of SUPPORTED_LOCALES, or null if no match.
+ * Kept aligned with server/i18n/locale.go normalizeLocaleTag().
  */
 export function normalizeLocale(raw) {
   if (!raw || typeof raw !== 'string') return null
   const tag = raw.trim().toLowerCase().replace(/_/g, '-')
+  if (!tag) return null
 
-  if (tag === 'zh-cn' || tag === 'zh-hans' || tag === 'zh' || tag.startsWith('zh-hans')) {
-    return 'zh-CN'
-  }
   if (
     tag === 'zh-tw' ||
     tag === 'zh-hk' ||
@@ -18,6 +17,17 @@ export function normalizeLocale(raw) {
   ) {
     return 'zh-TW'
   }
+  if (
+    tag === 'zh-cn' ||
+    tag === 'zh-sg' ||
+    tag === 'zh-my' ||
+    tag === 'zh-hans' ||
+    tag === 'zh' ||
+    tag.startsWith('zh-hans') ||
+    tag.startsWith('zh-')
+  ) {
+    return 'zh-CN'
+  }
   if (tag.startsWith('ja')) return 'ja'
   if (tag.startsWith('ko')) return 'ko'
   if (tag.startsWith('en')) return 'en'
@@ -25,11 +35,11 @@ export function normalizeLocale(raw) {
   if (tag.startsWith('de')) return 'de'
   if (tag.startsWith('es')) return 'es'
   if (tag.startsWith('it')) return 'it'
-  if (tag === 'pt-br' || tag.startsWith('pt-br')) return 'pt-BR'
+  if (tag.startsWith('pt')) return 'pt-BR'
   if (tag.startsWith('ru')) return 'ru'
   if (tag.startsWith('vi')) return 'vi'
   if (tag.startsWith('th')) return 'th'
-  if (tag.startsWith('id')) return 'id'
+  if (tag.startsWith('id') || tag.startsWith('in')) return 'id'
 
   return null
 }
@@ -54,12 +64,14 @@ export function resolveBrowserLocale() {
 export function getInitialLocale() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY)
-    if (saved && SUPPORTED_LOCALES.includes(saved)) {
-      return saved
+    if (saved) {
+      if (SUPPORTED_LOCALES.includes(saved)) return saved
+      const norm = normalizeLocale(saved)
+      if (norm && SUPPORTED_LOCALES.includes(norm)) return norm
     }
   } catch {
     /* ignore */
   }
-  // No saved choice: follow browser / OS language; unmatched tags fall back via resolveBrowserLocale.
+  // No saved choice: follow browser / OS language; unmatched tags fall back to en.
   return resolveBrowserLocale()
 }

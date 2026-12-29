@@ -1,6 +1,7 @@
 package response
 
 import (
+	"errors"
 	"net/http"
 
 	"github.com/LightningRAG/LightningRAG/server/i18n"
@@ -62,7 +63,8 @@ func FailWithError(c *gin.Context, err error) {
 	}
 	locale := i18n.GetLocale(c)
 	detail := i18n.TranslateError(locale, err)
-	if _, ok := err.(*i18n.LocaleError); ok {
+	var le *i18n.LocaleError
+	if errors.As(err, &le) && le != nil {
 		Result(ERROR, map[string]interface{}{}, detail, c)
 		return
 	}

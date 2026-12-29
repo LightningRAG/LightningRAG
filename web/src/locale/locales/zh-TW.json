@@ -1,6 +1,4 @@
-// Auto-generated from zh-CN.js — do not edit by hand; run: npm run locale:zh-tw
-
-export default {
+{
   "login": {
     "subtitle": "基於 Golang 與 Vue 的 RAG 平臺",
     "usernamePlaceholder": "請輸入用戶名",
@@ -207,7 +205,7 @@ export default {
       "configExported": "配置已導出",
       "configImported": "配置已導入",
       "invalidConfigFile": "配置文件格式錯誤",
-      "browserUnknown": "Unknown"
+      "browserUnknown": "未知"
     },
     "appearance": {
       "themeModeTitle": "主題模式",
@@ -1576,18 +1574,18 @@ export default {
       "tabConfig": "技能配置",
       "tabScripts": "腳本",
       "tabResources": "資源",
-      "tabReferences": "References",
-      "tabTemplates": "Templates",
+      "tabReferences": "參考資料",
+      "tabTemplates": "模板",
       "guideTitle": "填寫指引",
       "guideLi1": "Name 使用小寫與連字符（kebab-case），作為目錄名與 /slash 命令。",
       "guideLi2": "Description 寫清觸發條件與關鍵詞，便於自動匹配。",
       "guideLi3": "正文建議按 Instructions / Examples / Guidelines 組織，寫清輸入、輸出與約束。",
       "guideLi4": "需要模板/規範/腳本時，在正文中引用 templates/...、references/...、scripts/...",
-      "nameLabel": "Name",
+      "nameLabel": "名稱",
       "tipName": "唯一標識，建議小寫 + 連字符（kebab-case）",
       "phNameExample": "例如: code-comment-expert",
       "hintNameWords": "建議 2–4 個詞，避免空格與中文。",
-      "descLabel": "Description",
+      "descLabel": "描述",
       "tipDesc": "寫清使用時機、觸發條件與關鍵字（最重要）",
       "phDescExample": "例如: 為代碼添加雙語註釋，適合審查/重構",
       "hintDesc": "建議包含：任務類型、場景、關鍵詞。",
@@ -1595,7 +1593,7 @@ export default {
       "tipAllowedTools": "限制可用工具，例如: Bash(gh *), Read, Write",
       "phAllowedTools": "可選，例如: Bash(gh *), Read, Write",
       "hintOptionalClear": "可選；留空保存後將移除該字段。",
-      "contextLabel": "Context",
+      "contextLabel": "上下文",
       "tipContext": "fork 表示獨立上下文，適合複雜任務",
       "phContext": "可選，例如: fork",
       "agentLabel": "Agent",

@@ -15,7 +15,7 @@ import clickOutSide from '@/directive/clickOutSide'
 import { store } from '@/pinia'
 import App from './App.vue'
 import '@/core/error-handel'
-import { i18n, validatorHtmlLangFromLocale, getInitialLocale } from '@/locale'
+import { i18n, initI18n, validatorHtmlLangFromLocale, getInitialLocale } from '@/locale'
 
 const app = createApp(App)
 
@@ -37,5 +37,8 @@ app
   .use(auth)
   .use(clickOutSide)
   .use(router)
-  .mount('#app')
+
+initI18n().finally(() => {
+  app.mount('#app')
+})
 export default app

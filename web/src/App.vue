@@ -11,17 +11,29 @@
 </template>
 
 <script setup>
-  import { computed } from 'vue'
+  import { watch } from 'vue'
   import { useI18n } from 'vue-i18n'
-  import { elementLocaleMap } from '@/locale/element-locale'
+  import { useRoute } from 'vue-router'
+  import { currentElementLocale } from '@/locale'
+  import getPageTitle from '@/utils/page'
   import Application from '@/components/application/index.vue'
   import { useAppStore } from '@/pinia'
 
   const appStore = useAppStore()
   const { locale } = useI18n()
-  const elementLocale = computed(
-    () => elementLocaleMap[locale.value] || elementLocaleMap.en
+  const route = useRoute()
+  const elementLocale = currentElementLocale
+
+  watch(
+    [locale, () => route.fullPath],
+    () => {
+      if (typeof document !== 'undefined') {
+        document.title = getPageTitle(route)
+      }
+    },
+    { immediate: true }
   )
+
   defineOptions({
     name: 'App'
   })

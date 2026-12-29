@@ -1,4 +1,4 @@
-import en from './messages/en.js'
+import en from './locales/en.json'
 
 function clone(obj) {
   return JSON.parse(JSON.stringify(obj))
@@ -6,7 +6,7 @@ function clone(obj) {
 
 /**
  * Deep-merge locale overrides onto a clone of English messages.
- * Omitted keys keep English from the base (same behavior as vue-i18n fallback, but per-file).
+ * Kept for backward compatibility; built-in locales now use lazy JSON + vue-i18n fallbackLocale.
  */
 function deepMerge(target, source) {
   if (!source || typeof source !== 'object') return target
@@ -34,7 +34,7 @@ export function defineLocale(overrides) {
   return deepMerge(base, overrides || {})
 }
 
-/** Merge overrides onto a clone of any base locale (e.g. zh-CN → zh-TW tweaks). */
+/** Merge overrides onto a clone of any base locale. */
 export function defineLocaleFrom(baseModule, overrides) {
   const base = clone(baseModule?.default ?? baseModule)
   return deepMerge(base, overrides || {})

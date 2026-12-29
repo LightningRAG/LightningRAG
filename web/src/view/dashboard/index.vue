@@ -83,6 +83,7 @@
 <script setup>
   import { computed } from 'vue'
   import { useI18n } from 'vue-i18n'
+  import { formatLocalizedDate } from '@/locale'
   import {
     LragTable,
     LragChart,
@@ -94,38 +95,7 @@
 
   const { t, locale } = useI18n()
 
-  const dateLocaleTag = computed(() => {
-    const m = {
-      en: 'en-US',
-      'zh-CN': 'zh-CN',
-      'zh-TW': 'zh-TW',
-      ja: 'ja-JP',
-      ko: 'ko-KR',
-      fr: 'fr-FR',
-      de: 'de-DE',
-      es: 'es-ES',
-      it: 'it-IT',
-      'pt-BR': 'pt-BR',
-      ru: 'ru-RU',
-      vi: 'vi-VN',
-      th: 'th-TH',
-      id: 'id-ID'
-    }
-    return m[locale.value] || 'en-US'
-  })
-
-  const today = computed(() => {
-    try {
-      const d = new Date()
-      return d.toLocaleDateString(dateLocaleTag.value, {
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit'
-      })
-    } catch (e) {
-      return new Date().toISOString().slice(0, 10)
-    }
-  })
+  const today = computed(() => formatLocalizedDate(new Date(), locale.value))
 
   const sublineText = computed(() =>
     t('dashboard.subline', { date: today.value })

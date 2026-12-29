@@ -6,6 +6,7 @@ import (
 	"math"
 
 	"github.com/LightningRAG/LightningRAG/server/global"
+	"github.com/LightningRAG/LightningRAG/server/i18n"
 	"github.com/LightningRAG/LightningRAG/server/model/rag"
 	"github.com/LightningRAG/LightningRAG/server/model/rag/request"
 )
@@ -33,7 +34,7 @@ func normalizeBatchDocumentIDs(ids []uint) []uint {
 
 func (s *KnowledgeBaseService) assertDocumentsInKnowledgeBase(ctx context.Context, kbID uint, ids []uint) error {
 	if len(ids) == 0 {
-		return fmt.Errorf("请选择文档")
+		return i18n.NewError("svc.kb.select_documents")
 	}
 	var n int64
 	if err := global.LRAG_DB.WithContext(ctx).Model(&rag.RagDocument{}).
@@ -42,7 +43,7 @@ func (s *KnowledgeBaseService) assertDocumentsInKnowledgeBase(ctx context.Contex
 		return err
 	}
 	if int(n) != len(ids) {
-		return fmt.Errorf("部分文档不存在或不属于该知识库")
+		return i18n.NewError("svc.kb.documents_not_in_kb")
 	}
 	return nil
 }

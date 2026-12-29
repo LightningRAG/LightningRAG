@@ -1,5 +1,11 @@
 <template>
   <div id="userLayout" class="w-full h-full relative">
+    <div class="fixed top-4 right-4 z-[1000]">
+      <LocaleSwitcher
+        show-label
+        trigger-class="h-9 px-3 rounded-full flex items-center justify-center shadow-md border border-gray-200 dark:border-gray-600 cursor-pointer border-solid bg-white/95 dark:bg-slate-800/95 text-slate-700 dark:text-slate-100"
+      />
+    </div>
     <div
       class="rounded-lg flex items-center justify-evenly w-full h-full md:w-screen md:h-screen md:bg-[#194bfb] bg-white"
     >
@@ -151,6 +157,7 @@
   import { useRouter, useRoute } from 'vue-router'
   import { useUserStore } from '@/pinia/modules/user'
   import Logo from '@/components/logo/index.vue'
+  import LocaleSwitcher from '@/components/localeSwitcher/index.vue'
 
   defineOptions({
     name: 'Login'

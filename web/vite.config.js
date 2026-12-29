@@ -63,7 +63,7 @@ export default ({ mode }) => {
       assetFileNames: 'assets/087AC4D233B64EB0[name].[hash].[ext]',
       manualChunks(id) {
         if (id.includes('node_modules')) {
-          if (id.includes('element-plus')) return 'vendor-element-plus'
+          if (id.includes('element-plus') && !id.includes('element-plus/dist/locale')) return 'vendor-element-plus'
           if (id.includes('echarts') || id.includes('zrender')) return 'vendor-echarts'
           if (id.includes('@vue-flow')) return 'vendor-vue-flow'
           if (id.includes('@wangeditor')) return 'vendor-wangeditor'

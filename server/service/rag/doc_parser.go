@@ -2,12 +2,12 @@ package rag
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"io"
 	"strings"
 
 	"github.com/LightningRAG/LightningRAG/server/global"
+	"github.com/LightningRAG/LightningRAG/server/i18n"
 	"github.com/LightningRAG/LightningRAG/server/model/rag"
 	"github.com/LightningRAG/LightningRAG/server/rag/interfaces"
 	"github.com/LightningRAG/LightningRAG/server/rag/registry"
@@ -15,9 +15,9 @@ import (
 )
 
 var (
-	errNoOCRProvider         = errors.New("未配置 OCR 模型，请在模型管理中添加支持 ocr 场景的模型")
-	errNoCVProvider          = errors.New("未配置 CV 模型，请在模型管理中添加支持 cv 场景的模型")
-	errNoSpeech2TextProvider = errors.New("未配置 Speech2Text 模型，请在模型管理中添加支持 speech2text 场景的模型")
+	errNoOCRProvider         = i18n.NewError("svc.rag.no_ocr_provider")
+	errNoCVProvider          = i18n.NewError("svc.rag.no_cv_provider")
+	errNoSpeech2TextProvider = i18n.NewError("svc.rag.no_speech2text_provider")
 )
 
 // resolveModelProvider 通用模型解析，完整回退链：KB配置 → 用户默认 → 系统全局默认 → 全局搜索

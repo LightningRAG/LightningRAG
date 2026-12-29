@@ -52,15 +52,15 @@ func ParseAcceptLanguage(header string) string {
 }
 
 func normalizeLocaleTag(raw string) string {
-	raw = strings.ReplaceAll(raw, "_", "-")
+	raw = strings.TrimSpace(strings.ToLower(strings.ReplaceAll(raw, "_", "-")))
 	if raw == "" {
 		return ""
 	}
-	if raw == "zh-cn" || raw == "zh-hans" || raw == "zh" || strings.HasPrefix(raw, "zh-hans") {
-		return "zh-CN"
-	}
 	if raw == "zh-tw" || raw == "zh-hk" || raw == "zh-mo" || strings.HasPrefix(raw, "zh-hant") {
 		return "zh-TW"
+	}
+	if raw == "zh-cn" || raw == "zh-sg" || raw == "zh-my" || raw == "zh-hans" || raw == "zh" || strings.HasPrefix(raw, "zh-hans") || strings.HasPrefix(raw, "zh-") {
+		return "zh-CN"
 	}
 	if strings.HasPrefix(raw, "ja") {
 		return "ja"
@@ -83,9 +83,6 @@ func normalizeLocaleTag(raw string) string {
 	if strings.HasPrefix(raw, "it") {
 		return "it"
 	}
-	if raw == "pt-br" || strings.HasPrefix(raw, "pt-br") {
-		return "pt-BR"
-	}
 	if strings.HasPrefix(raw, "pt") {
 		return "pt-BR"
 	}
@@ -98,7 +95,7 @@ func normalizeLocaleTag(raw string) string {
 	if strings.HasPrefix(raw, "th") {
 		return "th"
 	}
-	if strings.HasPrefix(raw, "id") {
+	if strings.HasPrefix(raw, "id") || strings.HasPrefix(raw, "in") {
 		return "id"
 	}
 	return ""

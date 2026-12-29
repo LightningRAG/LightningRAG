@@ -11,26 +11,7 @@
           <p class="text-xs text-gray-500 dark:text-gray-400 mb-3">
             {{ $t('settings.language.hint') }}
           </p>
-          <el-select
-            :model-value="locale"
-            class="w-full max-w-xs"
-            @change="handleLocaleChange"
-          >
-            <el-option :label="$t('settings.language.optionEn')" value="en" />
-            <el-option :label="$t('settings.language.optionZhCN')" value="zh-CN" />
-            <el-option :label="$t('settings.language.optionZhTW')" value="zh-TW" />
-            <el-option :label="$t('settings.language.optionJa')" value="ja" />
-            <el-option :label="$t('settings.language.optionKo')" value="ko" />
-            <el-option :label="$t('settings.language.optionFr')" value="fr" />
-            <el-option :label="$t('settings.language.optionDe')" value="de" />
-            <el-option :label="$t('settings.language.optionEs')" value="es" />
-            <el-option :label="$t('settings.language.optionIt')" value="it" />
-            <el-option :label="$t('settings.language.optionPtBR')" value="pt-BR" />
-            <el-option :label="$t('settings.language.optionRu')" value="ru" />
-            <el-option :label="$t('settings.language.optionVi')" value="vi" />
-            <el-option :label="$t('settings.language.optionTh')" value="th" />
-            <el-option :label="$t('settings.language.optionId')" value="id" />
-          </el-select>
+          <LocaleSwitcher variant="select" />
         </div>
       </div>
     </div>
@@ -195,18 +176,16 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { storeToRefs } from 'pinia'
 import { useAppStore } from '@/pinia'
 import Logo from '@/components/logo/index.vue'
-import { setLocale } from '@/locale'
+import LocaleSwitcher from '@/components/localeSwitcher/index.vue'
 
 defineOptions({
   name: 'GeneralSettings'
 })
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
 const appStore = useAppStore()
 const { config } = storeToRefs(appStore)
 const uploadRef = ref()
-
-const handleLocaleChange = (code) => setLocale(code)
 
 const browserInfo = ref('')
 const screenResolution = ref('')

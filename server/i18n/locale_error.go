@@ -1,6 +1,9 @@
 package i18n
 
-import "fmt"
+import (
+	"errors"
+	"fmt"
+)
 
 // LocaleError carries an i18n key (and optional format args) so that the API
 // layer can translate the message per request locale instead of hard-coding it.
@@ -28,13 +31,14 @@ func NewErrorf(key string, args ...any) error {
 	return &LocaleError{Key: key, Args: args}
 }
 
-// TranslateError resolves a LocaleError to the target locale.
+// TranslateError resolves a LocaleError (including wrapped ones) to the target locale.
 // For plain errors it returns err.Error() unchanged.
 func TranslateError(locale string, err error) string {
 	if err == nil {
 		return ""
 	}
-	if le, ok := err.(*LocaleError); ok {
+	var le *LocaleError
+	if errors.As(err, &le) && le != nil {
 		if len(le.Args) > 0 {
 			return Tf(locale, le.Key, le.Args...)
 		}

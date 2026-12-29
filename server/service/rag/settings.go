@@ -7,6 +7,7 @@ import (
 	"slices"
 
 	"github.com/LightningRAG/LightningRAG/server/global"
+	"github.com/LightningRAG/LightningRAG/server/i18n"
 	"github.com/LightningRAG/LightningRAG/server/model/common"
 	"github.com/LightningRAG/LightningRAG/server/model/rag"
 	"github.com/LightningRAG/LightningRAG/server/model/rag/request"
@@ -34,7 +35,7 @@ func vectorStoreUsableByAuthority(cfg *rag.RagVectorStoreConfig, authorityID uin
 
 func (s *KnowledgeBaseService) CreateVectorStoreConfig(ctx context.Context, req request.VectorStoreConfigCreate) (*rag.RagVectorStoreConfig, error) {
 	if !isSupportedVectorStoreProvider(req.Provider) {
-		return nil, fmt.Errorf("不支持的向量存储类型: %s，支持: postgresql, elasticsearch", req.Provider)
+		return nil, i18n.NewErrorf("svc.rag.unsupported_vector_store", req.Provider)
 	}
 	allowAll := true
 	if req.AllowAll != nil {
@@ -68,7 +69,7 @@ func (s *KnowledgeBaseService) UpdateVectorStoreConfig(ctx context.Context, req 
 	}
 	if req.Provider != "" {
 		if !isSupportedVectorStoreProvider(req.Provider) {
-			return fmt.Errorf("不支持的向量存储类型: %s", req.Provider)
+			return i18n.NewErrorf("svc.rag.unsupported_vector_store", req.Provider)
 		}
 		updates["provider"] = req.Provider
 	}
@@ -98,14 +99,14 @@ func (s *KnowledgeBaseService) UpdateVectorStoreConfig(ctx context.Context, req 
 // EnsureVectorStoreUsableByAuthority 校验当前角色是否可选用该向量存储（创建知识库等）
 func (s *KnowledgeBaseService) EnsureVectorStoreUsableByAuthority(ctx context.Context, authorityID, vectorStoreID uint) error {
 	if vectorStoreID == 0 {
-		return fmt.Errorf("请选择有效的向量存储")
+		return i18n.NewError("svc.rag.select_vector_store")
 	}
 	var cfg rag.RagVectorStoreConfig
 	if err := global.LRAG_DB.WithContext(ctx).Where("id = ? AND enabled = ?", vectorStoreID, true).First(&cfg).Error; err != nil {
-		return fmt.Errorf("向量存储不可用或不存在")
+		return i18n.NewError("svc.rag.vector_store_unavailable")
 	}
 	if !vectorStoreUsableByAuthority(&cfg, authorityID) {
-		return fmt.Errorf("当前角色无权使用该向量存储")
+		return i18n.NewError("svc.rag.vector_store_forbidden")
 	}
 	return nil
 }
@@ -117,7 +118,7 @@ func (s *KnowledgeBaseService) DeleteVectorStoreConfig(ctx context.Context, id u
 		return err
 	}
 	if count > 0 {
-		return fmt.Errorf("该向量存储已被 %d 个知识库使用，无法删除", count)
+		return i18n.NewErrorf("svc.rag.vector_store_in_use", count)
 	}
 	return global.LRAG_DB.WithContext(ctx).Delete(&rag.RagVectorStoreConfig{}, id).Error
 }
@@ -161,21 +162,21 @@ func fileStorageUsableByAuthority(cfg *rag.RagFileStorageConfig, authorityID uin
 // EnsureFileStorageUsableByAuthority 校验当前角色是否可选用该文件存储（创建知识库等）
 func (s *KnowledgeBaseService) EnsureFileStorageUsableByAuthority(ctx context.Context, authorityID, fileStorageID uint) error {
 	if fileStorageID == 0 {
-		return fmt.Errorf("请选择有效的文件存储")
+		return i18n.NewError("svc.rag.select_file_storage")
 	}
 	var cfg rag.RagFileStorageConfig
 	if err := global.LRAG_DB.WithContext(ctx).Where("id = ? AND enabled = ?", fileStorageID, true).First(&cfg).Error; err != nil {
-		return fmt.Errorf("文件存储不可用或不存在")
+		return i18n.NewError("svc.rag.file_storage_unavailable")
 	}
 	if !fileStorageUsableByAuthority(&cfg, authorityID) {
-		return fmt.Errorf("当前角色无权使用该文件存储")
+		return i18n.NewError("svc.rag.file_storage_forbidden")
 	}
 	return nil
 }
 
 func (s *KnowledgeBaseService) CreateFileStorageConfig(ctx context.Context, req request.FileStorageConfigCreate) (*rag.RagFileStorageConfig, error) {
 	if !isSupportedFileStorageProvider(req.Provider) {
-		return nil, fmt.Errorf("不支持的文件存储类型: %s", req.Provider)
+		return nil, i18n.NewErrorf("svc.rag.unsupported_file_storage", req.Provider)
 	}
 	allowAll := true
 	if req.AllowAll != nil {
@@ -209,7 +210,7 @@ func (s *KnowledgeBaseService) UpdateFileStorageConfig(ctx context.Context, req 
 	}
 	if req.Provider != "" {
 		if !isSupportedFileStorageProvider(req.Provider) {
-			return fmt.Errorf("不支持的文件存储类型: %s", req.Provider)
+			return i18n.NewErrorf("svc.rag.unsupported_file_storage", req.Provider)
 		}
 		updates["provider"] = req.Provider
 	}
@@ -243,7 +244,7 @@ func (s *KnowledgeBaseService) DeleteFileStorageConfig(ctx context.Context, id u
 		return err
 	}
 	if count > 0 {
-		return fmt.Errorf("该文件存储已被 %d 个知识库使用，无法删除", count)
+		return i18n.NewErrorf("svc.rag.file_storage_in_use", count)
 	}
 	return global.LRAG_DB.WithContext(ctx).Delete(&rag.RagFileStorageConfig{}, id).Error
 }
