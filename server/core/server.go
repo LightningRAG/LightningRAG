@@ -52,7 +52,7 @@ func RunServer() {
 	默认MCP Message地址:http://127.0.0.1%s%s
 	--------------------------------------版权声明--------------------------------------
 	** 版权所有方：LightningRAG 开源团队 **
-	** 剔除授权标识需购买商用授权：https://LightningRAG.com/license **
+	** 本项目完全免费开源：https://LightningRAG.com/license **
 `, global.Version, address, address, global.LRAG_CONFIG.MCP.SSEPath, address, global.LRAG_CONFIG.MCP.MessagePath)
 	initServer(address, Router, 10*time.Minute, 10*time.Minute)
 }

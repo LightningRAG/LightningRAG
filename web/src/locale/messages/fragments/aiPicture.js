@@ -1,5 +1,5 @@
 export const aiPictureEn = {
-  licenseTitle: 'Licensed users only. Click to purchase a license.',
+  licenseTitle: 'This feature is completely free to use.',
   subtitle: 'AI front-end engineer (set autocode.ai-path in config.yaml)',
   secPageUse: 'Page purpose',
   secBlocks: 'Main sections',
@@ -20,8 +20,8 @@ export const aiPictureEn = {
   loadingComp: 'Loading component…',
   btnGenerate: 'Generate',
   btnCopy: 'Copy',
-  tooltipLicenseBefore: 'Licensed users only. ',
-  buyLicense: 'Purchase license',
+  tooltipLicenseBefore: 'Completely free to use. View ',
+  buyLicense: 'Free license',
   copyOk: 'Copied',
   copyFail: 'Copy failed',
   loaderInline: 'Loading…',
@@ -92,7 +92,7 @@ export const aiPictureEn = {
 }
 
 export const aiPictureZhCN = {
-  licenseTitle: '此功能只针对授权用户开放，点我【购买授权】',
+  licenseTitle: '【完全免费】此功能现已向所有用户免费开放',
   subtitle: 'AI前端工程师（请将 AI-Path 填入 config.yaml 的 autocode.ai-path）',
   secPageUse: '页面用途',
   secBlocks: '主要内容板块',
@@ -113,8 +113,8 @@ export const aiPictureZhCN = {
   loadingComp: '组件加载中...',
   btnGenerate: '生成',
   btnCopy: '复制',
-  tooltipLicenseBefore: '此功能仅针对授权用户开放，前往',
-  buyLicense: '购买授权',
+  tooltipLicenseBefore: '【完全免费】此功能向所有用户免费开放，查看',
+  buyLicense: '免费许可',
   copyOk: '复制成功',
   copyFail: '复制失败',
   loaderInline: '加载中...',

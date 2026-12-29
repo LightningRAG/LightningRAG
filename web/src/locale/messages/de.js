@@ -196,7 +196,7 @@ export default defineLocale({
       'Your route permissions may have changed. Please sign in again.'
   },
   about: {
-    commercialLicense: 'Commercial license',
+    commercialLicense: 'Free & open-source license',
     team: 'LightningRAG Team',
     commits: 'Commit history',
     loadMore: 'Load more'
@@ -250,7 +250,7 @@ export default defineLocale({
     label: 'DASHBOARD',
     welcome: 'Welcome back — time to code',
     subline: '{date} · Core metrics and announcements in one place',
-    buyLicense: 'Buy commercial license',
+    buyLicense: 'Free & open source',
     chartVisitors: 'Visitors',
     chartCustomers: 'New customers',
     chartResolved: 'Resolved',
@@ -259,14 +259,14 @@ export default defineLocale({
     cardShortcuts: 'Shortcuts',
     cardNotice: 'Announcements',
     cardDocs: 'Documentation',
-    licenseBadge: 'Commercial',
-    licenseTitle: 'Full commercial support',
+    licenseBadge: 'Free',
+    licenseTitle: 'Completely free & open source',
     licenseDesc:
-      'Licensed customers get dedicated support, plugin benefits, and compliance assurance for stable delivery.',
-    licenseTag1: 'Dedicated support',
-    licenseTag2: 'Plugin benefits',
-    licenseTag3: 'Commercial license',
-    buyNow: 'Buy now',
+      'LightningRAG is completely free to use, with community support, plugin extensions, and open-source licensing.',
+    licenseTag1: 'Completely free',
+    licenseTag2: 'Open plugins',
+    licenseTag3: 'Free open-source license',
+    buyNow: 'Free to use',
     quickSectionEntries: 'Common entries',
     quickSectionLinks: 'External links',
     quickOpen: 'Open',
@@ -276,7 +276,7 @@ export default defineLocale({
     qlUser: 'Users',
     qlAutoPkg: 'Auto package',
     qlAutoCode: 'Auto code',
-    qlLicense: 'Buy license',
+    qlLicense: 'Free license',
     qlRepo: 'Repository',
     noticeTypes: {
       notice: 'Notice',
@@ -289,12 +289,12 @@ export default defineLocale({
     noticeTime3d: '3 days ago',
     noticeTime5d: '5 days ago',
     notice1:
-      'Commercial license unlocks dedicated support for faster troubleshooting and upgrades.',
-    notice2: 'Licensed users enjoy more benefits and technical assistance.',
+      'LightningRAG is completely free to use — join the community for troubleshooting and upgrades.',
+    notice2: 'All users can enjoy all core features and open-source plugins for free.',
     notice3:
-      'Unauthorized commercial use may involve compliance risk — complete licensing for your team.',
+      'Released free under an open-source license for both personal and team use.',
     notice4:
-      'Licensed users receive long-term maintenance, security fixes, and upgrades.',
+      'All users receive ongoing maintenance, security fixes, and upgrades for free.',
     wikiVue3: 'Vue 3',
     wikiGin: 'Gin docs',
     wikiLrag: 'LightningRAG docs',

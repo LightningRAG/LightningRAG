@@ -1560,7 +1560,7 @@ In SQL mode, keys match SELECT aliases. JOINs: {t1.c1:"A",t2.c2:"B"}. Import is 
     btnAiSolution: 'Fix',
     detailDrawerTitle: 'View',
     aiAnalysisConfirmBody:
-      'Logs may be sent to LightningRAG for analysis and briefly stored as context on the official platform. Proceed with AI handling? (Authorized users only.)',
+      'Logs may be sent to LightningRAG for analysis and briefly stored as context on the official platform. Proceed with AI handling? (Free to use.)',
     aiAnalysisConfirmTitle: 'Notice (Beta)',
     aiSubmittedFallback: 'Submitted. Results in about one minute.',
     statusPending: 'Open',
@@ -1593,7 +1593,7 @@ In SQL mode, keys match SELECT aliases. JOINs: {t1.c1:"A",t2.c2:"B"}. Import is 
       'Your route permissions may have changed. Please sign in again.'
   },
   about: {
-    commercialLicense: 'Commercial license',
+    commercialLicense: 'Free & open-source license',
     team: 'LightningRAG Team',
     commits: 'Commit history',
     loadMore: 'Load more'
@@ -1647,7 +1647,7 @@ In SQL mode, keys match SELECT aliases. JOINs: {t1.c1:"A",t2.c2:"B"}. Import is 
     label: 'DASHBOARD',
     welcome: 'Welcome back — time to code',
     subline: '{date} · Core metrics and announcements in one place',
-    buyLicense: 'Buy commercial license',
+    buyLicense: 'Free & open source',
     chartVisitors: 'Visitors',
     chartCustomers: 'New customers',
     chartResolved: 'Resolved',
@@ -1656,14 +1656,14 @@ In SQL mode, keys match SELECT aliases. JOINs: {t1.c1:"A",t2.c2:"B"}. Import is 
     cardShortcuts: 'Shortcuts',
     cardNotice: 'Announcements',
     cardDocs: 'Documentation',
-    licenseBadge: 'Commercial',
-    licenseTitle: 'Full commercial support',
+    licenseBadge: 'Free',
+    licenseTitle: 'Completely free & open source',
     licenseDesc:
-      'Licensed customers get dedicated support, plugin benefits, and compliance assurance for stable delivery.',
-    licenseTag1: 'Dedicated support',
-    licenseTag2: 'Plugin benefits',
-    licenseTag3: 'Commercial license',
-    buyNow: 'Buy now',
+      'LightningRAG is completely free to use, with community support, plugin extensions, and open-source licensing.',
+    licenseTag1: 'Completely free',
+    licenseTag2: 'Open plugins',
+    licenseTag3: 'Free open-source license',
+    buyNow: 'Free to use',
     quickSectionEntries: 'Common entries',
     quickSectionLinks: 'External links',
     quickOpen: 'Open',
@@ -1673,7 +1673,7 @@ In SQL mode, keys match SELECT aliases. JOINs: {t1.c1:"A",t2.c2:"B"}. Import is 
     qlUser: 'Users',
     qlAutoPkg: 'Auto package',
     qlAutoCode: 'Auto code',
-    qlLicense: 'Buy license',
+    qlLicense: 'Free license',
     qlRepo: 'Repository',
     noticeTypes: {
       notice: 'Notice',
@@ -1686,12 +1686,12 @@ In SQL mode, keys match SELECT aliases. JOINs: {t1.c1:"A",t2.c2:"B"}. Import is 
     noticeTime3d: '3 days ago',
     noticeTime5d: '5 days ago',
     notice1:
-      'Commercial license unlocks dedicated support for faster troubleshooting and upgrades.',
-    notice2: 'Licensed users enjoy more benefits and technical assistance.',
+      'LightningRAG is completely free to use — join the community for troubleshooting and upgrades.',
+    notice2: 'All users can enjoy all core features and open-source plugins for free.',
     notice3:
-      'Unauthorized commercial use may involve compliance risk — complete licensing for your team.',
+      'Released free under an open-source license for both personal and team use.',
     notice4:
-      'Licensed users receive long-term maintenance, security fixes, and upgrades.',
+      'All users receive ongoing maintenance, security fixes, and upgrades for free.',
     wikiVue3: 'Vue 3',
     wikiGin: 'Gin docs',
     wikiLrag: 'LightningRAG docs',
