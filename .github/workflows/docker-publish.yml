@@ -57,14 +57,19 @@ jobs:
           VER: ${{ steps.tag.outputs.value }}
           LC_REPO: ${{ steps.lc.outputs.repository }}
           ALI_REG: ${{ secrets.ALIYUN_REGISTRY }}
+          ALI_USER: ${{ secrets.ALIYUN_DOCKERHUB_USER }}
+          ALI_PASS: ${{ secrets.ALIYUN_DOCKERHUB_PASSWORD }}
         run: |
           S="ghcr.io/${LC_REPO}/server:${VER}"$'\n'"ghcr.io/${LC_REPO}/server:latest"
           W="ghcr.io/${LC_REPO}/web:${VER}"$'\n'"ghcr.io/${LC_REPO}/web:latest"
-          if [ -n "${ALI_REG}" ]; then
+          ALIYUN_ENABLED="false"
+          if [ -n "${ALI_REG}" ] && [ -n "${ALI_USER}" ] && [ -n "${ALI_PASS}" ]; then
+            ALIYUN_ENABLED="true"
             S="${S}"$'\n'"${ALI_REG}/lrag/server:${VER}"
             W="${W}"$'\n'"${ALI_REG}/lrag/web:${VER}"
           fi
           {
+            echo "aliyun_enabled=${ALIYUN_ENABLED}"
             echo "server<<TAGS_EOF"
             echo "${S}"
             echo "TAGS_EOF"
@@ -87,7 +92,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Login to Aliyun Registry (optional)
-        if: ${{ secrets.ALIYUN_REGISTRY != '' && secrets.ALIYUN_DOCKERHUB_USER != '' && secrets.ALIYUN_DOCKERHUB_PASSWORD != '' }}
+        if: steps.tags.outputs.aliyun_enabled == 'true'
         uses: docker/login-action@v3
         with:
           registry: ${{ secrets.ALIYUN_REGISTRY }}
