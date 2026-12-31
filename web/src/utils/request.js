@@ -115,7 +115,7 @@ service.interceptors.request.use(
     return config
   },
   (error) => {
-    if (!error.config.donNotShowLoading) {
+    if (!error.config?.donNotShowLoading) {
       closeLoading()
     }
     emitter.emit('show-error', {
@@ -170,7 +170,7 @@ service.interceptors.response.use(
     }
   },
   (error) => {
-    if (!error.config.donNotShowLoading) {
+    if (!error.config?.donNotShowLoading) {
       closeLoading()
     }
 
@@ -206,10 +206,10 @@ service.interceptors.response.use(
   }
 )
 
-// 监听页面卸载事件，确保loading被正确清理
+// 监听页面离开：不用 unload（Permissions-Policy 常禁止，会报 Violation），用 pagehide + beforeunload
 if (typeof window !== 'undefined') {
   window.addEventListener('beforeunload', resetLoading)
-  window.addEventListener('unload', resetLoading)
+  window.addEventListener('pagehide', resetLoading)
 }
 
 // 导出service和resetLoading函数

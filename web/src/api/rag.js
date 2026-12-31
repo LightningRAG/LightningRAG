@@ -792,7 +792,9 @@ export const agentListTemplates = () => {
   return service({
     url: '/rag/agent/templates',
     method: 'post',
-    data: {}
+    data: {},
+    // 列表页内按钮不应被全屏 loading 挡住（#lrag-base-load-dom 遮罩会吞掉点击）
+    donNotShowLoading: true
   })
 }
 
@@ -816,7 +818,8 @@ export const agentList = (data) => {
   return service({
     url: '/rag/agent/list',
     method: 'post',
-    data
+    data,
+    donNotShowLoading: true
   })
 }
 

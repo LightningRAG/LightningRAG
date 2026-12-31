@@ -37,10 +37,11 @@
 
     <!-- 新建/编辑弹窗 -->
     <el-dialog
-      v-model="drawerVisible"
+      v-model="dialogVisible"
       :title="editId ? $t('rag.agent.dialogEditTitle') : $t('rag.agent.dialogNewTitle')"
       width="500px"
       destroy-on-close
+      append-to-body
     >
       <el-form :model="form" label-width="80px">
         <el-form-item :label="$t('rag.agent.labelName')" required>
@@ -55,13 +56,13 @@
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="drawerVisible = false">{{ $t('settings.general.cancel') }}</el-button>
+        <el-button @click="dialogVisible = false">{{ $t('settings.general.cancel') }}</el-button>
         <el-button type="primary" @click="submitForm">{{ $t('settings.general.confirm') }}</el-button>
       </template>
     </el-dialog>
 
-    <!-- 从模板创建弹窗（卡片 + 分类 + 搜索，对齐多实例管理体验） -->
-    <el-dialog v-model="templateVisible" :title="$t('rag.agent.dialogTemplateTitle')" width="720px" destroy-on-close class="agent-template-dialog">
+    <!-- 从模板创建弹窗 -->
+    <el-dialog v-model="templateVisible" :title="$t('rag.agent.dialogTemplateTitle')" width="720px" destroy-on-close append-to-body class="agent-template-dialog">
       <div class="template-toolbar">
         <el-input
           v-model="templateSearch"
@@ -76,17 +77,17 @@
       </div>
       <div class="template-grid">
         <div
-          v-for="t in filteredTemplates"
-          :key="templateKey(t)"
+          v-for="tpl in filteredTemplates"
+          :key="getTemplateKey(tpl)"
           class="template-card"
-          :class="{ 'template-card--active': templateForm.templateName === templateKey(t) }"
-          @click="selectTemplateCard(t)"
+          :class="{ 'template-card--active': templateForm.templateName === getTemplateKey(tpl) }"
+          @click="selectTemplateCard(tpl)"
         >
-          <div class="template-card-title">{{ t.title || t.templateName || $t('rag.agent.unnamed') }}</div>
-          <div class="template-card-desc">{{ t.description || $t('rag.agent.noDesc') }}</div>
+          <div class="template-card-title">{{ tpl.title || tpl.templateName || $t('rag.agent.unnamed') }}</div>
+          <div class="template-card-desc">{{ tpl.description || $t('rag.agent.noDesc') }}</div>
           <div class="template-card-tags">
-            <el-tag v-if="t.category" size="small" type="info">{{ t.category }}</el-tag>
-            <el-tag v-for="tag in (t.tags || []).slice(0, 4)" :key="tag" size="small" class="ml-1">{{ tag }}</el-tag>
+            <el-tag v-if="tpl.category" size="small" type="info">{{ tpl.category }}</el-tag>
+            <el-tag v-for="tag in (tpl.tags || []).slice(0, 4)" :key="tag" size="small" class="ml-1">{{ tag }}</el-tag>
           </div>
         </div>
       </div>
@@ -110,7 +111,7 @@
     </el-dialog>
 
     <!-- 运行弹窗 -->
-    <el-dialog v-model="runVisible" :title="$t('rag.agent.dialogRunTitle')" width="600px" destroy-on-close>
+    <el-dialog v-model="runVisible" :title="$t('rag.agent.dialogRunTitle')" width="600px" destroy-on-close append-to-body>
       <el-form label-width="80px">
         <el-form-item :label="$t('rag.agent.labelQuestion')">
           <el-input v-model="runQuery" type="textarea" :rows="3" :placeholder="$t('rag.agent.placeholderQuestion')" />
@@ -132,262 +133,263 @@
 </template>
 
 <script setup>
-  import { agentList, agentCreate, agentUpdate, agentDelete, agentListTemplates, agentCreateFromTemplate, agentRunStream } from '@/api/rag'
-  import { ref, computed, onMounted } from 'vue'
-  import { useI18n } from 'vue-i18n'
-  import { renderAgentMarkdown } from '@/utils/agentMarkdownRender'
-  import { useRouter } from 'vue-router'
-  import { ElMessage, ElMessageBox } from 'element-plus'
-  import { formatDate } from '@/utils/format'
-  import WarningBar from '@/components/warningBar/warningBar.vue'
+import { agentList, agentCreate, agentUpdate, agentDelete, agentListTemplates, agentCreateFromTemplate, agentRunStream } from '@/api/rag'
+import { ref, computed, onMounted } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { renderAgentMarkdown } from '@/utils/agentMarkdownRender'
+import { useRouter } from 'vue-router'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { formatDate } from '@/utils/format'
+import WarningBar from '@/components/warningBar/warningBar.vue'
 
-  defineOptions({ name: 'RagAgent' })
+defineOptions({ name: 'RagAgent' })
 
-  const { t, locale } = useI18n()
-  const router = useRouter()
-  const tableData = ref([])
-  const page = ref(1)
-  const pageSize = ref(10)
-  const total = ref(0)
-  const drawerVisible = ref(false)
-  const templateVisible = ref(false)
-  const runVisible = ref(false)
-  const editId = ref(null)
-  const form = ref({ name: '', desc: '', dsl: null })
-  const templates = ref([])
-  const templateForm = ref({ templateName: '', name: '', desc: '' })
-  const templateSubmitting = ref(false)
-  const templateSearch = ref('')
-  const templateCategory = ref('all')
+const { t, locale } = useI18n()
+const router = useRouter()
+const tableData = ref([])
+const page = ref(1)
+const pageSize = ref(10)
+const total = ref(0)
+const dialogVisible = ref(false)
+const templateVisible = ref(false)
+const runVisible = ref(false)
+const editId = ref(null)
+const form = ref({ name: '', desc: '', dsl: null })
+const templates = ref([])
+const templateForm = ref({ templateName: '', name: '', desc: '' })
+const templateSubmitting = ref(false)
+const templateSearch = ref('')
+const templateCategory = ref('all')
 
-  const templateKey = (t) => t.templateName || (t.title && String(t.title).replace(/\s+/g, '_')) || 'template'
+const getTemplateKey = (item) => item.templateName || (item.title && String(item.title).replace(/\s+/g, '_')) || 'template'
 
-  const templateCategoryList = computed(() => {
-    const s = new Set()
-    templates.value.forEach((t) => {
-      if (t.category) s.add(t.category)
-    })
-    return Array.from(s).sort((a, b) =>
-      a.localeCompare(b, locale.value?.replace('_', '-') || undefined)
+const templateCategoryList = computed(() => {
+  const s = new Set()
+  templates.value.forEach((item) => {
+    if (item.category) s.add(item.category)
+  })
+  return Array.from(s).sort((a, b) =>
+    a.localeCompare(b, locale.value?.replace('_', '-') || undefined)
+  )
+})
+
+const filteredTemplates = computed(() => {
+  let list = [...templates.value]
+  list.sort((a, b) => {
+    const ca = a.category || '\uffff'
+    const cb = b.category || '\uffff'
+    if (ca !== cb) return ca.localeCompare(cb, locale.value?.replace('_', '-') || undefined)
+    return (a.title || '').localeCompare(
+      b.title || '',
+      locale.value?.replace('_', '-') || undefined
     )
   })
-
-  const filteredTemplates = computed(() => {
-    let list = [...templates.value]
-    list.sort((a, b) => {
-      const ca = a.category || '\uffff'
-      const cb = b.category || '\uffff'
-      if (ca !== cb) return ca.localeCompare(cb, locale.value?.replace('_', '-') || undefined)
-      return (a.title || '').localeCompare(
-        b.title || '',
-        locale.value?.replace('_', '-') || undefined
-      )
-    })
-    const q = templateSearch.value.trim().toLowerCase()
-    const cat = templateCategory.value
-    return list.filter((t) => {
-      if (cat !== 'all' && t.category !== cat) return false
-      if (!q) return true
-      const tags = Array.isArray(t.tags) ? t.tags.join(' ') : ''
-      const hay = `${t.title || ''} ${t.description || ''} ${tags}`.toLowerCase()
-      return hay.includes(q)
-    })
+  const q = templateSearch.value.trim().toLowerCase()
+  const cat = templateCategory.value
+  return list.filter((item) => {
+    if (cat !== 'all' && item.category !== cat) return false
+    if (!q) return true
+    const tags = Array.isArray(item.tags) ? item.tags.join(' ') : ''
+    const hay = `${item.title || ''} ${item.description || ''} ${tags}`.toLowerCase()
+    return hay.includes(q)
   })
+})
 
-  const selectedTemplateTitle = computed(() => {
-    const t = templates.value.find((x) => templateKey(x) === templateForm.value.templateName)
-    if (!t) return templateForm.value.templateName || '—'
-    return (t.title || t.templateName || '') + (t.description ? ` — ${t.description}` : '')
-  })
+const selectedTemplateTitle = computed(() => {
+  const found = templates.value.find((x) => getTemplateKey(x) === templateForm.value.templateName)
+  if (!found) return templateForm.value.templateName || '—'
+  return (found.title || found.templateName || '') + (found.description ? ` — ${found.description}` : '')
+})
 
-  const selectTemplateCard = (t) => {
-    templateForm.value.templateName = templateKey(t)
-  }
-  const runQuery = ref('')
-  const runLoading = ref(false)
-  const runResult = ref(null)
-  const runResultHtml = computed(() => renderAgentMarkdown(runResult.value ?? ''))
-  const runAgentId = ref(0)
-  const runConversationId = ref(null)
+const selectTemplateCard = (item) => {
+  templateForm.value.templateName = getTemplateKey(item)
+}
 
-  const defaultDSL = () => ({
-    components: {
-      begin: {
-        obj: { component_name: 'Begin', params: { prologue: t('rag.agent.dslPrologue') } },
-        downstream: ['retrieval_0'],
-        upstream: []
-      },
-      retrieval_0: {
-        obj: {
-          component_name: 'Retrieval',
-          params: {
-            query: '{sys.query}',
-            top_n: 20,
-            empty_response: t('rag.agent.dslEmptyResponse'),
-            kb_ids: []
-          }
-        },
-        downstream: ['generate_0'],
-        upstream: ['begin']
-      },
-      generate_0: {
-        obj: {
-          component_name: 'LLM',
-          params: {
-            llm_id: 'ollama@llama3.2',
-            sys_prompt: t('rag.agent.dslSysPrompt'),
-            prompts: [{ role: 'user', content: t('rag.agent.dslUserQuestion') }]
-          }
-        },
-        downstream: ['message_0'],
-        upstream: ['retrieval_0']
-      },
-      message_0: {
-        obj: { component_name: 'Message', params: { content: ['{generate_0@content}'] } },
-        downstream: [],
-        upstream: ['generate_0']
-      }
+const runQuery = ref('')
+const runLoading = ref(false)
+const runResult = ref(null)
+const runResultHtml = computed(() => renderAgentMarkdown(runResult.value ?? ''))
+const runAgentId = ref(0)
+const runConversationId = ref(null)
+
+const defaultDSL = () => ({
+  components: {
+    begin: {
+      obj: { component_name: 'Begin', params: { prologue: t('rag.agent.dslPrologue') } },
+      downstream: ['retrieval_0'],
+      upstream: []
     },
-    path: ['begin', 'retrieval_0', 'generate_0', 'message_0'],
-    globals: { 'sys.query': '', 'sys.user_id': '', 'sys.conversation_turns': 0, 'sys.files': [] },
-    history: [],
-    retrieval: []
-  })
-
-  const getTableData = async () => {
-    const res = await agentList({ page: page.value, pageSize: pageSize.value })
-    if (res.code === 0 && res.data) {
-      tableData.value = res.data.list || []
-      total.value = res.data.total || 0
-    }
-  }
-
-  const openCreate = () => {
-    editId.value = null
-    form.value = { name: t('rag.agent.defaultNewName'), desc: '', dsl: defaultDSL() }
-    drawerVisible.value = true
-  }
-
-  const loadDefaultDSL = () => {
-    form.value.dsl = defaultDSL()
-  }
-
-  const submitForm = async () => {
-    if (!form.value.name?.trim()) {
-      ElMessage.warning(t('rag.agent.needName'))
-      return
-    }
-    if (editId.value) {
-      const res = await agentUpdate({ id: editId.value, name: form.value.name, desc: form.value.desc })
-      if (res.code === 0) {
-        ElMessage.success(t('rag.agent.updateOk'))
-        drawerVisible.value = false
-        getTableData()
-      }
-    } else {
-      const res = await agentCreate({ name: form.value.name, desc: form.value.desc, dsl: form.value.dsl || defaultDSL() })
-      if (res.code === 0) {
-        ElMessage.success(t('rag.agent.createOk'))
-        drawerVisible.value = false
-        router.push({ name: 'ragAgentEditor', query: { id: res.data.ID } })
-      }
-    }
-  }
-
-  const goEdit = (row) => {
-    router.push({ name: 'ragAgentEditor', query: { id: row.ID } })
-  }
-
-  const openTemplateDialog = async () => {
-    const res = await agentListTemplates()
-    if (res.code === 0 && res.data) {
-      templates.value = res.data
-      templateSearch.value = ''
-      templateCategory.value = 'all'
-      const first = templates.value[0]
-      const key = first ? templateKey(first) : ''
-      templateForm.value = { templateName: key, name: '', desc: '' }
-      templateVisible.value = true
-    }
-  }
-
-  const submitFromTemplate = async () => {
-    if (!templateForm.value.templateName || !templateForm.value.name?.trim()) {
-      ElMessage.warning(t('rag.agent.pickTemplateAndName'))
-      return
-    }
-    templateSubmitting.value = true
-    try {
-      const res = await agentCreateFromTemplate({
-        templateName: templateForm.value.templateName,
-        name: templateForm.value.name.trim(),
-        desc: templateForm.value.desc || ''
-      })
-      if (res.code === 0) {
-        ElMessage.success(t('rag.agent.createOk'))
-        templateVisible.value = false
-        router.push({ name: 'ragAgentEditor', query: { id: res.data.ID } })
-      }
-    } finally {
-      templateSubmitting.value = false
-    }
-  }
-
-  const goRun = (row) => {
-    runAgentId.value = row.ID
-    runQuery.value = ''
-    runResult.value = null
-    runConversationId.value = null
-    runVisible.value = true
-  }
-
-  const doRun = async () => {
-    if (!runQuery.value?.trim()) {
-      ElMessage.warning(t('rag.agent.needQuestion'))
-      return
-    }
-    runLoading.value = true
-    runResult.value = ''
-    try {
-      const payload = { agentId: runAgentId.value, query: runQuery.value.trim() }
-      if (runConversationId.value) payload.conversationId = runConversationId.value
-      await agentRunStream(payload, {
-        onChunk: (chunk) => { runResult.value += chunk },
-        onDone: (convId, meta) => {
-          if (convId) runConversationId.value = convId
-          if (meta?.workflowPausedAtEntry) {
-            ElMessage.info(t('rag.agent.workflowPausedHint'))
-          }
-        },
-        onError: (err) => {
-          runResult.value = t('rag.agent.runFailedPrefix') + err
+    retrieval_0: {
+      obj: {
+        component_name: 'Retrieval',
+        params: {
+          query: '{sys.query}',
+          top_n: 20,
+          empty_response: t('rag.agent.dslEmptyResponse'),
+          kb_ids: []
         }
-      })
-    } catch (e) {
-      runResult.value =
-        t('rag.agent.runFailedPrefix') + (e.message || t('rag.agent.networkError'))
-    } finally {
-      runLoading.value = false
+      },
+      downstream: ['generate_0'],
+      upstream: ['begin']
+    },
+    generate_0: {
+      obj: {
+        component_name: 'LLM',
+        params: {
+          llm_id: 'ollama@llama3.2',
+          sys_prompt: t('rag.agent.dslSysPrompt'),
+          prompts: [{ role: 'user', content: t('rag.agent.dslUserQuestion') }]
+        }
+      },
+      downstream: ['message_0'],
+      upstream: ['retrieval_0']
+    },
+    message_0: {
+      obj: { component_name: 'Message', params: { content: ['{generate_0@content}'] } },
+      downstream: [],
+      upstream: ['generate_0']
+    }
+  },
+  path: ['begin', 'retrieval_0', 'generate_0', 'message_0'],
+  globals: { 'sys.query': '', 'sys.user_id': '', 'sys.conversation_turns': 0, 'sys.files': [] },
+  history: [],
+  retrieval: []
+})
+
+const getTableData = async () => {
+  const res = await agentList({ page: page.value, pageSize: pageSize.value })
+  if (res.code === 0 && res.data) {
+    tableData.value = res.data.list || []
+    total.value = res.data.total || 0
+  }
+}
+
+const openCreate = () => {
+  editId.value = null
+  form.value = { name: t('rag.agent.defaultNewName'), desc: '', dsl: defaultDSL() }
+  dialogVisible.value = true
+}
+
+const loadDefaultDSL = () => {
+  form.value.dsl = defaultDSL()
+}
+
+const submitForm = async () => {
+  if (!form.value.name?.trim()) {
+    ElMessage.warning(t('rag.agent.needName'))
+    return
+  }
+  if (editId.value) {
+    const res = await agentUpdate({ id: editId.value, name: form.value.name, desc: form.value.desc })
+    if (res.code === 0) {
+      ElMessage.success(t('rag.agent.updateOk'))
+      dialogVisible.value = false
+      getTableData()
+    }
+  } else {
+    const res = await agentCreate({ name: form.value.name, desc: form.value.desc, dsl: form.value.dsl || defaultDSL() })
+    if (res.code === 0) {
+      ElMessage.success(t('rag.agent.createOk'))
+      dialogVisible.value = false
+      router.push({ name: 'ragAgentEditor', query: { id: res.data.ID } })
     }
   }
+}
 
-  const deleteAgent = (row) => {
-    ElMessageBox.confirm(t('rag.agent.deleteConfirm', { name: row.name }), t('rag.agent.deleteTitle'), {
-      confirmButtonText: t('settings.general.confirm'),
-      cancelButtonText: t('settings.general.cancel'),
-      type: 'warning'
-    }).then(async () => {
-      const res = await agentDelete({ id: row.ID })
-      if (res.code === 0) {
-        ElMessage.success(t('rag.agent.deleteOk'))
-        getTableData()
-      }
-    }).catch(() => {})
+const goEdit = (row) => {
+  router.push({ name: 'ragAgentEditor', query: { id: row.ID } })
+}
+
+const openTemplateDialog = async () => {
+  const res = await agentListTemplates()
+  if (res.code === 0 && res.data) {
+    templates.value = res.data
+    templateSearch.value = ''
+    templateCategory.value = 'all'
+    const first = templates.value[0]
+    const key = first ? getTemplateKey(first) : ''
+    templateForm.value = { templateName: key, name: '', desc: '' }
+    templateVisible.value = true
   }
+}
 
-  onMounted(() => {
-    getTableData()
-  })
+const submitFromTemplate = async () => {
+  if (!templateForm.value.templateName || !templateForm.value.name?.trim()) {
+    ElMessage.warning(t('rag.agent.pickTemplateAndName'))
+    return
+  }
+  templateSubmitting.value = true
+  try {
+    const res = await agentCreateFromTemplate({
+      templateName: templateForm.value.templateName,
+      name: templateForm.value.name.trim(),
+      desc: templateForm.value.desc || ''
+    })
+    if (res.code === 0) {
+      ElMessage.success(t('rag.agent.createOk'))
+      templateVisible.value = false
+      router.push({ name: 'ragAgentEditor', query: { id: res.data.ID } })
+    }
+  } finally {
+    templateSubmitting.value = false
+  }
+}
+
+const goRun = (row) => {
+  runAgentId.value = row.ID
+  runQuery.value = ''
+  runResult.value = null
+  runConversationId.value = null
+  runVisible.value = true
+}
+
+const doRun = async () => {
+  if (!runQuery.value?.trim()) {
+    ElMessage.warning(t('rag.agent.needQuestion'))
+    return
+  }
+  runLoading.value = true
+  runResult.value = ''
+  try {
+    const payload = { agentId: runAgentId.value, query: runQuery.value.trim() }
+    if (runConversationId.value) payload.conversationId = runConversationId.value
+    await agentRunStream(payload, {
+      onChunk: (chunk) => { runResult.value += chunk },
+      onDone: (convId, meta) => {
+        if (convId) runConversationId.value = convId
+        if (meta?.workflowPausedAtEntry) {
+          ElMessage.info(t('rag.agent.workflowPausedHint'))
+        }
+      },
+      onError: (err) => {
+        runResult.value = t('rag.agent.runFailedPrefix') + err
+      }
+    })
+  } catch (e) {
+    runResult.value =
+      t('rag.agent.runFailedPrefix') + (e.message || t('rag.agent.networkError'))
+  } finally {
+    runLoading.value = false
+  }
+}
+
+const deleteAgent = (row) => {
+  ElMessageBox.confirm(t('rag.agent.deleteConfirm', { name: row.name }), t('rag.agent.deleteTitle'), {
+    confirmButtonText: t('settings.general.confirm'),
+    cancelButtonText: t('settings.general.cancel'),
+    type: 'warning'
+  }).then(async () => {
+    const res = await agentDelete({ id: row.ID })
+    if (res.code === 0) {
+      ElMessage.success(t('rag.agent.deleteOk'))
+      getTableData()
+    }
+  }).catch(() => {})
+}
+
+onMounted(() => {
+  getTableData()
+})
 </script>
 
 <style scoped>
