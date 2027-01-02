@@ -17,7 +17,7 @@ var providerDisplayNames = map[string]string{
 	"ai302": "302.AI", "jiekouai": "Jiekou AI", "giteeai": "Gitee AI", "cometapi": "Comet",
 	"novitaai": "Novita", "deepinfra": "DeepInfra", "longcat": "LongCat", "ppio": "PPIO",
 	"perfxcloud": "PerfxCloud", "upstage": "Upstage", "deerapi": "DeerAPI", "n1n": "N1N",
-	"avian": "Avian", "xai": "xAI", "grok": "Grok (xAI)", "mistral": "Mistral", "gemini": "Gemini",
+	"avian": "Avian", "aiapi_network": "AI API (aiapi.network)", "xai": "xAI", "grok": "Grok (xAI)", "mistral": "Mistral", "gemini": "Gemini",
 	"googlecloud": "Google Cloud (Gemini API)",
 	"lmstudio":    "LM Studio", "baichuan": "Baichuan", "cohere": "Cohere", "volcengine": "Volcengine",
 	"baiduyiyan": "ERNIE (Baidu)", "voyageai": "Voyage AI", "jina": "Jina", "jinaai": "Jina AI", "nvidia": "NVIDIA",

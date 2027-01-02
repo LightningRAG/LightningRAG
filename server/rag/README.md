@@ -42,7 +42,7 @@ Supported kinds: `chat`, `embedding`, `rerank`, `speech2text`, `tts`, `ocr`, `cv
 
 ### Providers (summary)
 
-**LLM:** OpenAI, Ollama, Azure, Anthropic; CN: Tongyi/DashScope, StepFun, MiniMax, Hunyuan, Lingyi/01ai, 302.AI, JiekouAI, GiteeAI, CometAPI, NovitaAI, ZHIPU, Moonshot, SiliconFlow; global: DeepSeek, DeepInfra, OpenRouter, Groq, Together, LongCat, PPIO, PerfXCloud, Upstage, DeerAPI, n1n, Avian; local: Xinference, LocalAI.
+**LLM:** OpenAI, Ollama, Azure, Anthropic; CN: Tongyi/DashScope, StepFun, MiniMax, Hunyuan, Lingyi/01ai, 302.AI, JiekouAI, GiteeAI, CometAPI, NovitaAI, ZHIPU, Moonshot, SiliconFlow; global: DeepSeek, DeepInfra, OpenRouter, Groq, Together, LongCat, PPIO, PerfXCloud, Upstage, DeerAPI, n1n, Avian, AI API (aiapi.network); local: Xinference, LocalAI.
 
 **Embedding:** OpenAI, Ollama; CN: Tongyi, StepFun, ZHIPU, GiteeAI, CometAPI, NovitaAI, Moonshot, SiliconFlow, Volcengine; global: DeepSeek, DeepInfra, Voyage, Jina, Cohere, NVIDIA; local: Xinference, LocalAI.
 
