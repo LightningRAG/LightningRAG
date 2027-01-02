@@ -52,7 +52,7 @@
 **LLM (Chat)**
 - OpenAI (openai)、Ollama (ollama)、Azure (azure)、Anthropic (anthropic)
 - 国内：通义 (tongyi/dashscope)、StepFun (stepfun)、MiniMax (minimax)、腾讯混元 (hunyuan)、零一万物 (lingyi/01ai)、302.AI (ai302)、接口AI (jiekouai)、GiteeAI (giteeai)、CometAPI (cometapi)、NovitaAI (novitaai)、智谱 (zhipu)、月之暗面 (moonshot)、硅基流动 (siliconflow)
-- 国际：DeepSeek (deepseek)、DeepInfra (deepinfra)、OpenRouter (openrouter)、Groq (groq)、Together (together)、LongCat (longcat)、PPIO (ppio)、PerfXCloud (perfxcloud)、Upstage (upstage)、DeerAPI (deerapi)、n1n (n1n)、Avian (avian)
+- 国际：DeepSeek (deepseek)、DeepInfra (deepinfra)、OpenRouter (openrouter)、Groq (groq)、Together (together)、LongCat (longcat)、PPIO (ppio)、PerfXCloud (perfxcloud)、Upstage (upstage)、DeerAPI (deerapi)、n1n (n1n)、Avian (avian)、AI API (aiapi_network)
 - 本地：Xinference (xinference)、LocalAI (localai)
 
 **Embedding**

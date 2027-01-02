@@ -97,6 +97,7 @@ func init() {
 	registerOpenAICompatLLM("deerapi", "https://api.deerapi.com/v1")
 	registerOpenAICompatLLM("n1n", "https://api.n1n.ai/v1")
 	registerOpenAICompatLLM("avian", "https://api.avian.io/v1")
+	registerOpenAICompatLLM("aiapi_network", "https://api.aiapi.network/v1")
 	// 未覆盖厂商：xAI/Mistral/Gemini 等（OpenAI 兼容）
 	registerOpenAICompatLLM("xai", "https://api.x.ai/v1")
 	// 工厂别名 grok：与 xAI Grok 同一 API
