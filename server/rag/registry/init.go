@@ -97,6 +97,7 @@ func init() {
 	registerOpenAICompatLLM("deerapi", "https://api.deerapi.com/v1")
 	registerOpenAICompatLLM("n1n", "https://api.n1n.ai/v1")
 	registerOpenAICompatLLM("avian", "https://api.avian.io/v1")
+	registerOpenAICompatLLM("martllm", "https://api.martllm.com/v1")
 	// 未覆盖厂商：xAI/Mistral/Gemini 等（OpenAI 兼容）
 	registerOpenAICompatLLM("xai", "https://api.x.ai/v1")
 	// 工厂别名 grok：与 xAI Grok 同一 API
@@ -900,6 +901,7 @@ func init() {
 	registerOpenAICompatCV("upstage", "https://api.upstage.ai/v1/solar")
 	registerOpenAICompatCV("deerapi", "https://api.deerapi.com/v1")
 	registerOpenAICompatCV("n1n", "https://api.n1n.ai/v1")
+	registerOpenAICompatCV("martllm", "https://api.martllm.com/v1")
 	registerOpenAICompatCV("avian", "https://api.avian.io/v1")
 	registerOpenAICompatCV("baichuan", "https://api.baichuan-ai.com/v1")
 	registerOpenAICompatCV("mistral", "https://api.mistral.ai/v1")
